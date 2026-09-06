@@ -13,7 +13,6 @@ const publicPages = [
   "yoonbot.html",
   "blog-automation.html",
   "cases.html",
-  "student-ai-cards.html",
   "consulting.html",
   "contact.html",
   "legal-checklist.html",
@@ -22,6 +21,23 @@ const publicPages = [
 const formPages = ["index.html", "consulting.html", "store.html", "yoonbot.html"];
 
 const yoonbotReleaseEndpoint = "https://apply.arsen-ai.com/api/yoonbot/release";
+const memberSystemUrl = "http://127.0.0.1:8124";
+const cohortEndpoint = `${memberSystemUrl}/cohorts`;
+const publicCohort = {
+  id: "cohort-public-example",
+  course_code: "ai_result_basic_4w",
+  course_title: "AI 결과물 제작 초급 4주반",
+  cohort_number: 3,
+  title: "AI 결과물 제작 초급 4주반 3기",
+  summary: "공개된 일정과 장소를 확인한 뒤 신청해 주세요.",
+  status: "recruiting",
+  starts_on: "2026-10-07",
+  ends_on: "2026-10-28",
+  location: "서울 강의장",
+  capacity_max: 8,
+  price_krw: 100000,
+  remaining_capacity: 5,
+};
 // Deliberately different from any version hardcoded anywhere: proves the page
 // derives version, basename, and metadata from the release contract alone.
 const yoonbotReadyRelease = {
@@ -54,6 +70,17 @@ function mockYoonbotRelease(page, body, status = 200) {
       contentType: "application/json",
       headers: { "access-control-allow-origin": "*" },
       body: JSON.stringify(body),
+    }),
+  );
+}
+
+function mockPublicCohorts(page, data = [publicCohort], status = 200) {
+  return page.route(cohortEndpoint, (route) =>
+    route.fulfill({
+      status,
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": "*" },
+      body: JSON.stringify({ ok: status < 400, data, total: data.length }),
     }),
   );
 }
@@ -134,50 +161,85 @@ test.describe("public page rendering", () => {
   }
 });
 
-test("all public headers expose the AI 명함 route", async ({ page }) => {
+test("public navigation does not expose the draft AI card gallery", async ({ page }) => {
   for (const pagePath of publicPages) {
     await page.goto(`/${pagePath}`, { waitUntil: "domcontentloaded" });
-    const allNavigationLinks = page.locator('nav a[href="student-ai-cards.html"]');
-    const mobileNavigationLinks = page.locator('#mobileMenu a[href="student-ai-cards.html"]');
-    await expect(allNavigationLinks).toHaveCount(2);
-    await expect(mobileNavigationLinks).toHaveCount(1);
+    await expect(page.locator('a[href="student-ai-cards.html"]')).toHaveCount(0);
   }
+  expect(fs.readFileSync(path.join(rootDir, "_redirects"), "utf8")).toContain("/student-ai-cards.html /cases.html 302");
 });
 
-test("course recruitment copy consistently presents the second cohort", async ({ page }) => {
-  for (const pagePath of ["index.html", "education.html", "paid-class.html", "free-class.html"]) {
+test("published cohort data updates every recruitment surface", async ({ page }) => {
+  await mockPublicCohorts(page);
+  for (const pagePath of ["index.html", "education.html", "paid-class.html"]) {
     await page.goto(`/${pagePath}`, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("body")).toContainText("2기");
-    await expect(page.locator("body")).not.toContainText("1기");
+    await expect(page.locator("body")).toContainText("3기");
+  }
+  await page.goto("/paid-class.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("[data-cohort-apply]").first()).toHaveAttribute(
+    "href",
+    `${memberSystemUrl}/frontend/join-full.html?cohort=cohort-public-example`,
+  );
+  await expect(page.locator('[data-cohort-field="price"]')).toHaveText("100,000원");
+  await page.goto("/consulting.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("[data-cohort-link]")).toHaveAttribute(
+    "href",
+    `${memberSystemUrl}/frontend/join-full.html?cohort=cohort-public-example`,
+  );
+  for (const pagePath of ["index.html", "education.html", "paid-class.html", "free-class.html"]) {
+    expect(fs.readFileSync(path.join(rootDir, pagePath), "utf8")).not.toContain("2기");
   }
 });
 
-test("mobile menus reveal the AI 명함 route", async ({ page }, testInfo) => {
+test("missing or unavailable cohort data never falls back to a stale cohort", async ({ page }) => {
+  await mockPublicCohorts(page, []);
+  await page.goto("/paid-class.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("[data-cohort-apply]").first()).toHaveText("대기 신청");
+  await expect(page.locator("[data-cohort-apply]").first()).toHaveAttribute(
+    "href",
+    `${memberSystemUrl}/frontend/join-full.html`,
+  );
+  await page.unroute(cohortEndpoint);
+  await mockPublicCohorts(page, [], 503);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("[data-cohort-apply]").first()).toHaveText("모집 확인 중");
+  await expect(page.locator("[data-cohort-apply]").first()).toHaveAttribute("aria-disabled", "true");
+  await expect(page.locator("[data-cohort-apply]").first()).not.toHaveAttribute("href", /.*/);
+});
+
+test("mobile menus preserve the primary public routes", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile", "mobile-only interaction");
-  for (const pagePath of ["index.html", "blog-automation.html", "student-ai-cards.html"]) {
+  for (const pagePath of ["index.html", "blog-automation.html"]) {
     await page.goto(`/${pagePath}`, { waitUntil: "domcontentloaded" });
     const menuButton = page.locator("#menuBtn");
     await expect(menuButton).toHaveCount(1);
     await menuButton.click();
-    await expect(page.locator('#mobileMenu a[href="student-ai-cards.html"]')).toBeVisible();
+    await expect(page.locator('#mobileMenu a[href="education.html"]')).toBeVisible();
+    await expect(page.locator('#mobileMenu a[href="https://apply.arsen-ai.com/frontend/study.html"]')).toBeVisible();
   }
 });
 
-test("student AI cards render and switch their visible detail", async ({ page }) => {
-  await page.goto("/student-ai-cards.html", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("[data-student-id]")).toHaveCount(3);
-  await page.locator('[data-student-id="mono-studio"]').click();
-  await expect(page.locator("[data-student-card-detail] h2")).toHaveText("모노 홍보 스튜디오");
-  await expect(page.locator('[data-student-id="mono-studio"]')).toHaveAttribute("aria-pressed", "true");
-});
+test("homepage and blog automation share header geometry", async ({ page }) => {
+  const readHeader = async (pagePath) => {
+    await page.goto(`/${pagePath}`, { waitUntil: "domcontentloaded" });
+    await page.evaluate(() => document.fonts.ready);
+    return {
+      menuVisible: await page.locator("#menuBtn").isVisible(),
+      logo: await page.locator(".site-logo").first().evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return {
+          x: Math.round(box.x),
+          y: Math.round(box.y),
+          width: Math.round(box.width),
+          fontSize: style.fontSize,
+          fontWeight: style.fontWeight,
+        };
+      }),
+    };
+  };
 
-test("theme variants preserve the student AI card layout", async ({ page }) => {
-  for (const theme of ["arsen-modern", "legacy"]) {
-    await page.goto(`/student-ai-cards.html?theme=${theme}`, { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".student-card-grid")).toHaveCSS("display", "grid");
-    await expect(page.locator("[data-student-id]")).toHaveCount(3);
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
-  }
+  expect(await readHeader("blog-automation.html")).toEqual(await readHeader("index.html"));
 });
 
 test("personal-information forms show explicit consent and privacy policy before submission", async ({ page }) => {

@@ -17,6 +17,7 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { browserName: "chromium", viewport: { width: 1440, height: 900 } } },
     { name: "tablet", use: { browserName: "chromium", viewport: { width: 1024, height: 768 } } },
+    { name: "compact-desktop", use: { browserName: "chromium", viewport: { width: 820, height: 900 } } },
     { name: "mobile", use: { ...devices["iPhone 13"], browserName: "chromium" } },
   ],
 });

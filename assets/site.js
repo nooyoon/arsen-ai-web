@@ -32,6 +32,92 @@
     }
   });
 
+  const cohortFields = document.querySelectorAll("[data-cohort-field], [data-cohort-apply], [data-cohort-link]");
+  if (cohortFields.length) {
+    const isLocalPreview = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+    const memberSystemUrl = isLocalPreview ? "http://127.0.0.1:8124" : "https://apply.arsen-ai.com";
+    const applicationUrl = `${memberSystemUrl}/frontend/join-full.html`;
+    const setField = (name, value) => {
+      document.querySelectorAll(`[data-cohort-field="${name}"]`).forEach((element) => {
+        element.textContent = value;
+      });
+    };
+    const setApplications = (label, href = "") => {
+      document.querySelectorAll("[data-cohort-apply], [data-cohort-link]").forEach((link) => {
+        if (link.hasAttribute("data-cohort-apply")) link.textContent = label;
+        link.dataset.cohortState = href ? "ready" : "unavailable";
+        if (href) {
+          link.href = href;
+          link.removeAttribute("aria-disabled");
+          link.style.pointerEvents = "";
+          link.style.opacity = "";
+        } else {
+          link.removeAttribute("href");
+          link.setAttribute("aria-disabled", "true");
+          link.style.pointerEvents = "none";
+          link.style.opacity = "0.58";
+        }
+      });
+    };
+    const priceText = (value) => `${Number(value || 0).toLocaleString("ko-KR")}원`;
+    const dateText = (value) => {
+      if (!value) return "";
+      const date = new Date(value);
+      return Number.isNaN(date.getTime())
+        ? String(value)
+        : date.toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
+    };
+    const showWaiting = () => {
+      setApplications("대기 신청", applicationUrl);
+      setField("heading", "다음 기수를 준비하고 있습니다.");
+      setField("chip", "초급 · 다음 기수 준비 중");
+      setField("summary", "일정이 공개되기 전에는 대기 신청으로 접수되며, 확정 기수로 표시되지 않습니다.");
+      setField("capacity-price", "일정 · 장소 · 정원 · 가격 준비 중");
+      setField("price", "모집 준비 중");
+    };
+    const showUnavailable = () => {
+      setApplications("모집 확인 중");
+      setField("heading", "모집 정보를 확인하지 못했습니다.");
+      setField("chip", "모집 상태 확인 필요");
+      setField("summary", "오래된 기수로 잘못 접수되지 않도록 신청을 잠시 중지했습니다. 잠시 후 다시 확인해 주세요.");
+      setField("capacity-price", "모집 정보를 불러오지 못했습니다.");
+      setField("price", "확인 중");
+    };
+
+    fetch(`${memberSystemUrl}/cohorts`, { headers: { Accept: "application/json" } })
+      .then((response) => {
+        if (!response.ok) throw new Error("cohort lookup failed");
+        return response.json();
+      })
+      .then((payload) => {
+        const cohorts = Array.isArray(payload?.data) ? payload.data : [];
+        const cohort = cohorts.find((row) => row?.status === "recruiting") || cohorts[0];
+        if (!cohort) {
+          showWaiting();
+          return;
+        }
+        const number = Number(cohort.cohort_number || 0);
+        const label = number > 0 ? `${number}기` : "현재 기수";
+        const isFull = cohort.status === "full" || Number(cohort.remaining_capacity || 0) <= 0;
+        const query = new URLSearchParams({ cohort: String(cohort.id) });
+        if (isFull) query.set("waitlist", "1");
+        setApplications(`${label} ${isFull ? "대기 신청" : "신청하기"}`, `${applicationUrl}?${query}`);
+        setField("heading", `${label} 초급 4주반${isFull ? "은 대기 접수 중입니다." : "을 모집합니다."}`);
+        setField("chip", `초급 · ${label} ${isFull ? "대기" : "모집"}`);
+        const dates = [dateText(cohort.starts_on), dateText(cohort.ends_on)].filter(Boolean).join(" - ");
+        const details = [
+          `정원 ${Number(cohort.capacity_max || 0).toLocaleString("ko-KR")}명`,
+          priceText(cohort.price_krw),
+          cohort.location,
+          dates,
+        ].filter(Boolean);
+        setField("summary", cohort.summary || (isFull ? "현재 정원이 마감되어 대기 신청으로 접수됩니다." : "공개된 일정과 장소를 확인한 뒤 신청해 주세요."));
+        setField("capacity-price", details.join(" · "));
+        setField("price", priceText(cohort.price_krw));
+      })
+      .catch(showUnavailable);
+  }
+
   if (!prefersReduced && "IntersectionObserver" in window) {
     const revealObserver = new IntersectionObserver(
       (entries) => {
