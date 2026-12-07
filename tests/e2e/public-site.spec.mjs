@@ -23,7 +23,20 @@ const publicPages = [
 const formPages = ["consulting.html", "paid-class.html", "store.html", "yoonbot.html"];
 
 // Pages that carry the production shared header (public346/public.js) in this repo.
-const sharedHeaderPages = ["index.html", "education.html", "paid-class.html", "free-class.html", "store.html", "consulting.html", "links.html"];
+const sharedHeaderPages = [
+  "index.html",
+  "education.html",
+  "paid-class.html",
+  "free-class.html",
+  "store.html",
+  "consulting.html",
+  "links.html",
+  "blog-automation.html",
+  "cases.html",
+  "contact.html",
+  "legal-checklist.html",
+  "yoonbot.html",
+];
 const sharedHeaderRoutes = ["/plaza", "/contest/", "/together"];
 
 // Production sections imported byte-for-byte from deploy tree 03566e8e
@@ -48,32 +61,37 @@ const productionSectionPages = [
 ];
 const renderedPages = [...publicPages, ...productionSectionPages];
 
-const yoonbotReleaseEndpoint = "https://apply.arsen-ai.com/api/yoonbot/release";
+// Production yoonbot.html (deploy 03566e8e) reads a pinned pilot release
+// contract served from this repository, not the apply API.
+const yoonbotReleasePath = "/downloads/yoonbot/pilot-release.json";
+const yoonbotReleaseEndpoint = `http://127.0.0.1:4173${yoonbotReleasePath}`;
 const consultationEndpoint = "https://apply.arsen-ai.com/api/consultations";
 const memberSystemOrigin = "http://127.0.0.1:8124";
-// Deliberately different from any version hardcoded anywhere: proves the page
-// derives version, basename, and metadata from the release contract alone.
-const yoonbotReadyRelease = {
-  download_ready: true,
-  status: "available",
-  latest_version: "9.9.9",
-  minimum_supported_version: "9.0.0",
-  platform: "win32",
-  arch: "x64",
-  artifact_name: "YoonBot-Setup-9.9.9.exe",
-  artifact_download_url: "https://apply.arsen-ai.com/api/yoonbot/artifacts/YoonBot-Setup-9.9.9.exe",
-  sha256: "0f".repeat(32),
-  size_bytes: 52428800,
-};
+const yoonbotReadyRelease = JSON.parse(fs.readFileSync(path.join(rootDir, yoonbotReleasePath.slice(1)), "utf8"));
 
 const yoonbotInvalidReleases = [
-  ["non-HTTPS artifact URL", { artifact_download_url: "http://apply.arsen-ai.com/api/yoonbot/artifacts/YoonBot-Setup-9.9.9.exe" }],
+  ["non-HTTPS artifact URL", { artifact_download_url: "http://arsen-ai.com/downloads/yoonbot/YoonBot-Setup-1.1.3.exe" }],
   ["malformed sha256", { sha256: "not-a-real-sha" }],
   ["zero size", { size_bytes: 0 }],
   ["negative size", { size_bytes: -128 }],
-  ["non-numeric size", { size_bytes: "52428800" }],
+  ["non-numeric size", { size_bytes: "88169320" }],
   ["artifact basename not matching latest_version", { artifact_name: "YoonBot-Setup-1.1.0.exe" }],
   ["empty latest_version", { latest_version: "" }],
+  ["download not ready", { download_ready: false }],
+  // The page pins the exact pilot build; any other build must stay disabled
+  // until the page itself is updated and reviewed.
+  ["signed channel instead of the pinned pilot", { distribution_channel: "stable" }],
+  ["code signing status changed", { code_signing_status: "signed" }],
+  [
+    "different but self-consistent version",
+    {
+      latest_version: "9.9.9",
+      artifact_name: "YoonBot-Setup-9.9.9.exe",
+      artifact_download_url: "https://arsen-ai.com/downloads/yoonbot/YoonBot-Setup-9.9.9.exe",
+    },
+  ],
+  ["different well-formed sha256", { sha256: "0f".repeat(32) }],
+  ["different size", { size_bytes: 52428800 }],
 ];
 
 function mockYoonbotRelease(page, body, status = 200) {
@@ -109,7 +127,7 @@ function captureYoonbotConsoleErrors(page) {
     // The deliberately failing mocked release request is the simulated
     // condition itself; page code must stay error-free in every state.
     const fromReleaseEndpoint =
-      message.location().url.includes("/api/yoonbot/release") || message.text().includes("/api/yoonbot/release");
+      message.location().url.includes(yoonbotReleasePath) || message.text().includes(yoonbotReleasePath);
     if (message.type() === "error" && !fromReleaseEndpoint) errors.push(message.text());
   });
   return errors;
@@ -277,25 +295,28 @@ test("course application sends only a complete, consented choice", async ({ page
 
 test("mobile menus preserve the primary public routes", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile", "mobile-only interaction");
-  for (const pagePath of ["index.html", "education.html"]) {
+  for (const pagePath of sharedHeaderPages) {
     await page.goto(`/${pagePath}`, { waitUntil: "domcontentloaded" });
     const commonMenu = page.locator("header.public-bar .public-menu");
-    await expect(commonMenu).toBeVisible();
+    await expect(commonMenu, pagePath).toBeVisible();
     await commonMenu.click();
     const drawer = page.locator("dialog#public-menu-dialog");
-    await expect(drawer).toBeVisible();
+    await expect(drawer, pagePath).toBeVisible();
     for (const route of sharedHeaderRoutes) {
-      await expect(drawer.locator(`.drawer-nav a[href$="${route}"]`)).toBeVisible();
+      await expect(drawer.locator(`.drawer-nav a[href$="${route}"]`), `${pagePath} ${route}`).toBeVisible();
     }
     await drawer.locator(".public-close").click();
     await expect(drawer).toBeHidden();
   }
   // Legacy pages keep their own service menu below the shared bar.
-  const serviceMenu = page.locator("#menuBtn");
-  await expect(serviceMenu).toHaveText("서비스 메뉴");
-  await serviceMenu.click();
-  await expect(page.locator('#mobileMenu a[href="education.html"]')).toBeVisible();
-  await expect(page.locator('#mobileMenu a[href="https://apply.arsen-ai.com/frontend/study.html"]')).toBeVisible();
+  for (const pagePath of ["education.html", "blog-automation.html"]) {
+    await page.goto(`/${pagePath}`, { waitUntil: "domcontentloaded" });
+    const serviceMenu = page.locator("#menuBtn");
+    await expect(serviceMenu).toHaveText("서비스 메뉴");
+    await serviceMenu.click();
+    await expect(page.locator('#mobileMenu a[href="education.html"]'), pagePath).toBeVisible();
+    await expect(page.locator('#mobileMenu a[href="https://apply.arsen-ai.com/frontend/study.html"]'), pagePath).toBeVisible();
+  }
 });
 
 test("homepage and legacy pages share the production header geometry", async ({ page }) => {
@@ -361,18 +382,20 @@ test("personal-information forms show explicit consent and privacy policy before
 
 test("yoonbot download link activates only from a valid release contract", async ({ page }, testInfo) => {
   const consoleErrors = captureYoonbotConsoleErrors(page);
-  await mockYoonbotRelease(page, yoonbotReadyRelease);
+  // Served unmocked: the committed contract file itself must activate the link.
   await page.goto("/yoonbot.html", { waitUntil: "domcontentloaded" });
 
   const downloadLink = page.locator("#yoonbotDownloadLink");
-  await expect(downloadLink).toHaveAttribute("href", yoonbotReadyRelease.artifact_download_url);
+  await expect(downloadLink).toHaveAttribute("href", "https://arsen-ai.com/downloads/yoonbot/YoonBot-Setup-1.1.3.exe");
+  await expect(downloadLink).toHaveAttribute("download", "YoonBot-Setup-1.1.3.exe");
   await expect(downloadLink).not.toHaveAttribute("aria-disabled", /.*/);
   await expect(page.locator("#yoonbotReleaseStatus")).toHaveAttribute("data-release-state", "ready");
-  await expect(page.locator("#yoonbotReleaseVersion")).toHaveText(yoonbotReadyRelease.latest_version);
-  await expect(page.locator("#yoonbotReleaseFile")).toHaveText(yoonbotReadyRelease.artifact_name);
-  await expect(page.locator("#yoonbotReleaseWindows")).toHaveText("Windows x64 · 최소 지원 버전 9.0.0");
-  await expect(page.locator("#yoonbotReleaseSha")).toHaveText(yoonbotReadyRelease.sha256);
-  await expect(page.locator("#yoonbotReleaseSize")).toContainText("52,428,800");
+  await expect(page.locator("#yoonbotReleaseStatus")).toHaveText("Windows 1.1.3 다운로드 · 코드서명 전 · Windows11 실사용 검증 중");
+  await expect(page.locator("#yoonbotReleaseVersion")).toHaveText("1.1.3");
+  await expect(page.locator("#yoonbotReleaseFile")).toHaveText("YoonBot-Setup-1.1.3.exe");
+  await expect(page.locator("#yoonbotReleaseWindows")).toHaveText("Windows x64 · 최소 지원 버전 1.1.0");
+  await expect(page.locator("#yoonbotReleaseSha")).toHaveText("e786b040525f8741347ef24b115546ce40e57debef08751e83a01f353018d342");
+  await expect(page.locator("#yoonbotReleaseSize")).toContainText("88,169,320");
   expect(consoleErrors).toEqual([]);
   await attachYoonbotScreenshot(page, testInfo, "ready");
 });
@@ -414,7 +437,8 @@ test("yoonbot download stays fail-closed when the release is unavailable", async
   await page.goto("/yoonbot.html", { waitUntil: "domcontentloaded" });
 
   await expectYoonbotFailClosed(page);
-  await expect(page.locator('#download a[href="https://apply.arsen-ai.com/api/yoonbot/manifest"]')).toHaveCount(1);
+  await expect(page.locator(`#download a[href="${yoonbotReleasePath}"]`)).toHaveCount(1);
+  await expect(page.locator('#download a[href="/downloads/yoonbot/install-guide.html"]')).toHaveCount(1);
   await expect(page.locator('a[href="https://apply.arsen-ai.com/frontend/yoonbot.html#order"]')).toHaveCount(3);
   await expect(page.locator('main a[href="consulting.html"]')).toHaveCount(1);
   expect(consoleErrors).toEqual([]);

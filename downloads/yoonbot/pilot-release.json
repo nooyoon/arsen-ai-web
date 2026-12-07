@@ -1,0 +1,59 @@
+{
+  "schema_version": "arsen.yoonbot.pilot-release.v1",
+  "latest_version": "1.1.3",
+  "distribution_channel": "pilot_unsigned",
+  "release_channel": "pilot_unsigned",
+  "code_signing_status": "not_signed",
+  "download_ready": true,
+  "pilot_download_ready": true,
+  "artifact_name": "YoonBot-Setup-1.1.3.exe",
+  "executable": "YoonBot-Setup-1.1.3.exe",
+  "artifact_download_url": "https://arsen-ai.com/downloads/yoonbot/YoonBot-Setup-1.1.3.exe",
+  "sha256": "e786b040525f8741347ef24b115546ce40e57debef08751e83a01f353018d342",
+  "size_bytes": 88169320,
+  "platform": "win32",
+  "arch": "x64",
+  "minimum_supported_version": "1.1.0",
+  "verified_on": [
+    "Windows10 native version132 tests",
+    "frozen helper no-token checks",
+    "installer PE1.1.3.0"
+  ],
+  "pending_validation": [
+    "Windows11 real Kakao control",
+    "installed GUI licence expiry and re-registration"
+  ],
+  "chunks": [
+    {
+      "path": "/downloads/yoonbot/YoonBot-Setup-1.1.3.exe.part-000",
+      "size_bytes": 20971520,
+      "sha256": "8630f0deb917b2828744673bc98be3dbed9afb41799703425c6ea4de71a4e242"
+    },
+    {
+      "path": "/downloads/yoonbot/YoonBot-Setup-1.1.3.exe.part-001",
+      "size_bytes": 20971520,
+      "sha256": "0a6b18fd4a1fee71f8cbdc701e4bc5e76eb6536b5baf9b2fcda2c74e3c707396"
+    },
+    {
+      "path": "/downloads/yoonbot/YoonBot-Setup-1.1.3.exe.part-002",
+      "size_bytes": 20971520,
+      "sha256": "0f5df06991c868027fcc9bae4d288b5264b70cf41addefdab53f9713d93151eb"
+    },
+    {
+      "path": "/downloads/yoonbot/YoonBot-Setup-1.1.3.exe.part-003",
+      "size_bytes": 20971520,
+      "sha256": "5feb1a3d66e5682b7019a3ad2d2d8384573a2b69737ecd76e353d61c623574d9"
+    },
+    {
+      "path": "/downloads/yoonbot/YoonBot-Setup-1.1.3.exe.part-004",
+      "size_bytes": 4283240,
+      "sha256": "56ee9ea492de38b365078eb85e110a752dcc8eb60930be1059c7207c311d28d2"
+    }
+  ],
+  "previous_release": {
+    "version": "1.1.1",
+    "artifact_download_url": "https://arsen-ai.com/downloads/yoonbot/YoonBot-Setup-1.1.1.exe",
+    "sha256": "6a92ba397ee382d70da8e583d963480fc0ed065e002bb255356c07e8a5716ed1",
+    "size_bytes": 71977521
+  }
+}
