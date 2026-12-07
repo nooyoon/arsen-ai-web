@@ -1,0 +1,71 @@
+.revised-hero { padding: 64px 0 32px; background: var(--color-bg); }
+.revised-hero-grid {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(24px, 4vw, 58px);
+  padding-top: 48px;
+}
+.revised-intro h1 {
+  margin: 0;
+  font: 700 clamp(32px, 3.25vw, 48px)/1.24 "Gowun Batang", serif;
+  letter-spacing: -.04em;
+}
+.revised-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 46px;
+  margin-top: 24px;
+  padding: 0 14px;
+  border-radius: 4px;
+  background: var(--design-accent);
+  color: #fffaf2;
+  font-weight: 800;
+}
+.revised-work-link {
+  display: block;
+  margin-top: 19px;
+  max-width: 39ch;
+  color: var(--color-text);
+  font-size: .9375rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.revised-work-link > span:first-child {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--color-muted);
+  font-size: .8125rem;
+  font-weight: 600;
+}
+.revised-metrics {
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: .8125rem;
+}
+.revised-metrics p { margin: 0; line-height: 1.5; }
+.revised-metrics p:first-child { display: flex; flex-wrap: wrap; column-gap: 13px; color: var(--color-text); }
+.revised-metrics p + p { margin-top: 4px; }
+.revised-metrics time { white-space: nowrap; }
+.revised-sample { margin: 0; min-width: 0; }
+.revised-sample picture {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+}
+.revised-sample img { display: block; width: 100%; height: auto; }
+.revised-sample figcaption { margin-top: 8px; color: var(--color-muted); font-size: .8125rem; }
+@media (max-width: 767px) {
+  .revised-hero { padding-bottom: 22px; }
+  .revised-hero-grid { grid-template-columns: 1fr; gap: 18px; padding-top: 27px; }
+  .revised-intro h1 { font-size: clamp(27px, 8.4vw, 34px); }
+  .revised-primary { margin-top: 16px; }
+  .revised-work-link { margin-top: 12px; }
+  .revised-metrics { margin-top: 12px; }
+  .revised-sample img { aspect-ratio: 380/236; object-fit: cover; object-position: center 40.2%; }
+}

@@ -1,0 +1,4 @@
+/* 프롬프트 자료실·플레이북·자료 아카이브·AI 비서 안내 상단 아래의 공통 이동 줄(각 화면의 자체 메뉴는 그대로 둔다). */
+.common-menu {display:flex;flex-wrap:wrap;gap:0 16px;max-width:1160px;margin:0 auto;padding:2px 18px;font:600 .86rem/1.4 Pretendard,system-ui,sans-serif}
+.common-menu a {display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:4px}
+.common-menu a:focus-visible {outline:3px solid currentColor;outline-offset:2px}

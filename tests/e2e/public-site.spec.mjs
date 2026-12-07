@@ -18,26 +18,23 @@ const publicPages = [
   "legal-checklist.html",
 ];
 
-const formPages = ["index.html", "consulting.html", "store.html", "yoonbot.html"];
+// Pages whose forms collect name/phone in the production tree (deploy 03566e8e).
+// The production homepage no longer carries a consultation form.
+const formPages = ["consulting.html", "paid-class.html", "store.html", "yoonbot.html"];
+
+// Pages that carry the production shared header (public346/public.js) in this repo.
+const sharedHeaderPages = ["index.html", "education.html", "paid-class.html", "free-class.html", "store.html", "consulting.html", "links.html"];
+const sharedHeaderRoutes = ["/plaza", "/contest/", "/together"];
+
+// Sections that production serves from the same Pages deploy but that are owned
+// and refreshed outside this repository (contest daily refresh, plaza, mailbox,
+// prompts). Each one was confirmed present in the production deploy tree
+// 03566e8e; any other unresolved local link still fails the existence check.
+const deployedOutsideRepo = new Set(["/plaza", "/contest/", "/together", "/mailbox/self-host/", "/prompts/"]);
 
 const yoonbotReleaseEndpoint = "https://apply.arsen-ai.com/api/yoonbot/release";
-const memberSystemUrl = "http://127.0.0.1:8124";
-const cohortEndpoint = `${memberSystemUrl}/cohorts`;
-const publicCohort = {
-  id: "cohort-public-example",
-  course_code: "ai_result_basic_4w",
-  course_title: "AI 결과물 제작 초급 4주반",
-  cohort_number: 3,
-  title: "AI 결과물 제작 초급 4주반 3기",
-  summary: "공개된 일정과 장소를 확인한 뒤 신청해 주세요.",
-  status: "recruiting",
-  starts_on: "2026-10-07",
-  ends_on: "2026-10-28",
-  location: "서울 강의장",
-  capacity_max: 8,
-  price_krw: 100000,
-  remaining_capacity: 5,
-};
+const consultationEndpoint = "https://apply.arsen-ai.com/api/consultations";
+const memberSystemOrigin = "http://127.0.0.1:8124";
 // Deliberately different from any version hardcoded anywhere: proves the page
 // derives version, basename, and metadata from the release contract alone.
 const yoonbotReadyRelease = {
@@ -74,15 +71,19 @@ function mockYoonbotRelease(page, body, status = 200) {
   );
 }
 
-function mockPublicCohorts(page, data = [publicCohort], status = 200) {
-  return page.route(cohortEndpoint, (route) =>
-    route.fulfill({
-      status,
+// Records consultation POSTs instead of letting them reach the production API.
+async function captureConsultations(page) {
+  const posts = [];
+  await page.route(consultationEndpoint, (route) => {
+    if (route.request().method() === "POST") posts.push(route.request().postDataJSON());
+    return route.fulfill({
+      status: 200,
       contentType: "application/json",
       headers: { "access-control-allow-origin": "*" },
-      body: JSON.stringify({ ok: status < 400, data, total: data.length }),
-    }),
-  );
+      body: JSON.stringify({ ok: true }),
+    });
+  });
+  return posts;
 }
 
 function captureYoonbotConsoleErrors(page) {
@@ -130,9 +131,17 @@ function assertLocalLinksExist(hrefs, pagePath) {
     if (!href || href.startsWith("#") || /^(mailto:|tel:)/.test(href)) continue;
     const target = new URL(href, `http://127.0.0.1:4173/${pagePath}`);
     if (target.origin !== "http://127.0.0.1:4173") continue;
+    if (deployedOutsideRepo.has(target.pathname)) continue;
     const relativePath = decodeURIComponent(target.pathname).replace(/^\//, "") || "index.html";
     expect(path.resolve(rootDir, relativePath).startsWith(rootDir)).toBeTruthy();
-    expect(fs.existsSync(path.resolve(rootDir, relativePath)), `${pagePath} -> ${href}`).toBeTruthy();
+    // Cloudflare Pages serves /name from name.html and /dir/ from dir/index.html.
+    const candidates = relativePath.endsWith("/")
+      ? [`${relativePath}index.html`]
+      : [relativePath, `${relativePath}.html`];
+    expect(
+      candidates.some((candidate) => fs.existsSync(path.resolve(rootDir, candidate))),
+      `${pagePath} -> ${href}`,
+    ).toBeTruthy();
   }
 }
 
@@ -169,77 +178,147 @@ test("public navigation does not expose the draft AI card gallery", async ({ pag
   expect(fs.readFileSync(path.join(rootDir, "_redirects"), "utf8")).toContain("/student-ai-cards.html /cases.html 302");
 });
 
-test("published cohort data updates every recruitment surface", async ({ page }) => {
-  await mockPublicCohorts(page);
-  for (const pagePath of ["index.html", "education.html", "paid-class.html"]) {
+test("every recruitment surface points to the course application form", async ({ page }) => {
+  const memberSystemRequests = [];
+  page.on("request", (request) => {
+    if (request.url().startsWith(memberSystemOrigin)) memberSystemRequests.push(request.url());
+  });
+  const surfaces = {
+    "index.html": "/paid-class#apply",
+    "education.html": "paid-class.html#apply",
+    "free-class.html": "paid-class.html#apply",
+    "consulting.html": "paid-class.html#apply",
+  };
+  for (const [pagePath, href] of Object.entries(surfaces)) {
     await page.goto(`/${pagePath}`, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("body")).toContainText("3기");
+    await expect(page.locator(`main a[href="${href}"]`).first()).toBeVisible();
   }
-  await page.goto("/paid-class.html", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("[data-cohort-apply]").first()).toHaveAttribute(
-    "href",
-    `${memberSystemUrl}/frontend/join-full.html?cohort=cohort-public-example`,
-  );
-  await expect(page.locator('[data-cohort-field="price"]')).toHaveText("100,000원");
-  await page.goto("/consulting.html", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("[data-cohort-link]")).toHaveAttribute(
-    "href",
-    `${memberSystemUrl}/frontend/join-full.html?cohort=cohort-public-example`,
-  );
+  await page.goto("/paid-class.html#apply", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#apply form[data-course-apply]")).toHaveCount(1);
+  await expect(page.locator("#apply")).toContainText("주말 원데이 · 1인 50만 원(부가세 포함)");
+  await expect(page.locator("#apply")).toContainText("목요일 멤버십 · 30만 원(부가세 포함) · 4회");
+  // The retired cohort lookup must not come back and no stale cohort label may remain.
+  expect(memberSystemRequests).toEqual([]);
   for (const pagePath of ["index.html", "education.html", "paid-class.html", "free-class.html"]) {
-    expect(fs.readFileSync(path.join(rootDir, pagePath), "utf8")).not.toContain("2기");
+    const source = fs.readFileSync(path.join(rootDir, pagePath), "utf8");
+    expect(source).not.toContain("2기");
+    expect(source).not.toContain("data-cohort");
   }
 });
 
-test("missing or unavailable cohort data never falls back to a stale cohort", async ({ page }) => {
-  await mockPublicCohorts(page, []);
-  await page.goto("/paid-class.html", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("[data-cohort-apply]").first()).toHaveText("대기 신청");
-  await expect(page.locator("[data-cohort-apply]").first()).toHaveAttribute(
-    "href",
-    `${memberSystemUrl}/frontend/join-full.html`,
-  );
-  await page.unroute(cohortEndpoint);
-  await mockPublicCohorts(page, [], 503);
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(page.locator("[data-cohort-apply]").first()).toHaveText("모집 확인 중");
-  await expect(page.locator("[data-cohort-apply]").first()).toHaveAttribute("aria-disabled", "true");
-  await expect(page.locator("[data-cohort-apply]").first()).not.toHaveAttribute("href", /.*/);
+test("course application sends only a complete, consented choice", async ({ page }) => {
+  const posts = await captureConsultations(page);
+  await page.goto("/paid-class.html#apply", { waitUntil: "domcontentloaded" });
+  const form = page.locator("form[data-course-apply]");
+  const dates = form.locator("[data-course-dates]");
+  const prior = form.locator("#course-prior");
+  // The form slides in (data-animate); interact only after the reveal settles.
+  await form.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => form.evaluate((el) => el.classList.contains("is-visible") && getComputedStyle(el).opacity === "1"))
+    .toBeTruthy();
+
+  await expect(dates).toBeHidden();
+  await form.locator('input[name="course"][value="membership"]').check();
+  await expect(form.locator("[data-membership-note]")).toBeVisible();
+  await expect(prior).toBeVisible();
+  await expect(prior).toBeEnabled();
+  await expect(dates).toBeHidden();
+
+  await form.locator('input[name="course"][value="oneday"]').check();
+  await expect(dates).toBeVisible();
+  await expect(prior).toBeHidden();
+  await expect(prior).toBeDisabled();
+
+  await form.locator('input[name="course_date"][value="12/20(일)"]').check();
+  await form.locator("#course-want").fill("가게 소개 쇼츠");
+  await form.locator("#course-assets").fill("없음");
+  await form.locator("#course-name").fill("테스트");
+  await form.locator("#course-phone").fill("010-0000-0000");
+  // Native validation must block submission until privacy consent is given.
+  await form.locator('button[type="submit"]').click();
+  await expect(form.locator("[data-success]")).toBeHidden();
+  expect(posts).toEqual([]);
+
+  await form.locator('input[name="consent_privacy"]').check();
+  await form.locator('button[type="submit"]').click();
+  await expect(form.locator("[data-success]")).toBeVisible();
+  await expect(form.locator("[data-success]")).toContainText("신청이 접수되었습니다");
+  expect(posts).toHaveLength(1);
+  const [payload] = posts;
+  expect(payload).toMatchObject({
+    source: "course_oneday_202612",
+    topic: "주말 원데이 · 12/20(일)",
+    product_interest: "주말 원데이 · 1인 50만 원 · 10:00~18:00 · 영등포시장역",
+    name: "테스트",
+    phone: "010-0000-0000",
+    consent_privacy: true,
+  });
+  expect(payload.message).toContain("희망 날짜: 12/20(일)");
+  for (const raw of ["course", "course_date", "course_prior", "course_want", "course_assets"]) {
+    expect(payload).not.toHaveProperty(raw);
+  }
 });
 
 test("mobile menus preserve the primary public routes", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile", "mobile-only interaction");
-  for (const pagePath of ["index.html", "blog-automation.html"]) {
+  for (const pagePath of ["index.html", "education.html"]) {
     await page.goto(`/${pagePath}`, { waitUntil: "domcontentloaded" });
-    const menuButton = page.locator("#menuBtn");
-    await expect(menuButton).toHaveCount(1);
-    await menuButton.click();
-    await expect(page.locator('#mobileMenu a[href="education.html"]')).toBeVisible();
-    await expect(page.locator('#mobileMenu a[href="https://apply.arsen-ai.com/frontend/study.html"]')).toBeVisible();
+    const commonMenu = page.locator("header.public-bar .public-menu");
+    await expect(commonMenu).toBeVisible();
+    await commonMenu.click();
+    const drawer = page.locator("dialog#public-menu-dialog");
+    await expect(drawer).toBeVisible();
+    for (const route of sharedHeaderRoutes) {
+      await expect(drawer.locator(`.drawer-nav a[href$="${route}"]`)).toBeVisible();
+    }
+    await drawer.locator(".public-close").click();
+    await expect(drawer).toBeHidden();
   }
+  // Legacy pages keep their own service menu below the shared bar.
+  const serviceMenu = page.locator("#menuBtn");
+  await expect(serviceMenu).toHaveText("서비스 메뉴");
+  await serviceMenu.click();
+  await expect(page.locator('#mobileMenu a[href="education.html"]')).toBeVisible();
+  await expect(page.locator('#mobileMenu a[href="https://apply.arsen-ai.com/frontend/study.html"]')).toBeVisible();
 });
 
-test("homepage and blog automation share header geometry", async ({ page }) => {
+test("homepage and legacy pages share the production header geometry", async ({ page }) => {
   const readHeader = async (pagePath) => {
-    await page.goto(`/${pagePath}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/${pagePath}`, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
-    return {
-      menuVisible: await page.locator("#menuBtn").isVisible(),
-      logo: await page.locator(".site-logo").first().evaluate((element) => {
-        const box = element.getBoundingClientRect();
+    await expect(page.locator("header.public-bar")).toHaveCount(1);
+    return page.evaluate(() => {
+      const box = (selector) => {
+        const element = document.querySelector(selector);
+        const rect = element.getBoundingClientRect();
         const style = getComputedStyle(element);
         return {
-          x: Math.round(box.x),
-          y: Math.round(box.y),
-          width: Math.round(box.width),
+          x: Math.round(rect.x),
+          y: Math.round(rect.y),
+          height: Math.round(rect.height),
           fontSize: style.fontSize,
           fontWeight: style.fontWeight,
+          display: style.display,
         };
-      }),
-    };
+      };
+      return {
+        bar: box("header.public-bar"),
+        brand: box("header.public-bar .public-brand"),
+        brandHref: document.querySelector("header.public-bar .public-brand").getAttribute("href"),
+        menu: box("header.public-bar .public-menu"),
+        // The pre-production headers must be replaced, not shown twice.
+        oldHeaders: document.querySelectorAll(".legacy-top, nav.site-nav").length,
+      };
+    });
   };
 
-  expect(await readHeader("blog-automation.html")).toEqual(await readHeader("index.html"));
+  const home = await readHeader("index.html");
+  expect(home.brandHref).toBe("/");
+  expect(home.oldHeaders).toBe(0);
+  for (const pagePath of sharedHeaderPages.slice(1)) {
+    expect(await readHeader(pagePath), pagePath).toEqual(home);
+  }
 });
 
 test("personal-information forms show explicit consent and privacy policy before submission", async ({ page }) => {
@@ -249,9 +328,19 @@ test("personal-information forms show explicit consent and privacy policy before
     await expect(form).toHaveCount(1);
     await expect(form.locator('input[name="consent_privacy"][type="checkbox"][required]')).toHaveCount(1);
     await expect(form.locator('a[href*="privacy.html"]')).toHaveCount(1);
-    if (pagePath === "index.html") {
-      await expect(form.locator('input[name="consent_marketing"][type="checkbox"][required]')).toHaveCount(1);
-    }
+    // Course applications are service notices only; no marketing opt-in is bundled.
+    await expect(form.locator('input[name="consent_marketing"]')).toHaveCount(0);
+  }
+  // No public page may collect name/phone outside a consented consultation form.
+  for (const pagePath of publicPages) {
+    await page.goto(`/${pagePath}`, { waitUntil: "domcontentloaded" });
+    const unguarded = await page
+      .locator('input[name="name"], input[name="phone"], input[name="email"], input[name="contact"]')
+      .evaluateAll((inputs) => inputs.filter((input) => !input.closest("[data-consultation-form]")).length);
+    expect(unguarded, pagePath).toBe(0);
+    const guardedForms = page.locator("[data-consultation-form]");
+    const formCount = await guardedForms.count();
+    expect(formCount, pagePath).toBe(formPages.includes(pagePath) ? 1 : 0);
   }
 });
 
