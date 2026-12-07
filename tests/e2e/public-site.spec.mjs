@@ -263,20 +263,50 @@ test("course application sends only a complete, consented choice", async ({ page
   await expect(prior).toBeHidden();
   await expect(prior).toBeDisabled();
 
-  await form.locator('input[name="course_date"][value="12/20(일)"]').check();
-  await form.locator("#course-want").fill("가게 소개 쇼츠");
-  await form.locator("#course-assets").fill("없음");
-  await form.locator("#course-name").fill("테스트");
-  await form.locator("#course-phone").fill("010-0000-0000");
-  // Native validation must block submission until privacy consent is given.
-  await form.locator('button[type="submit"]').click();
-  await expect(form.locator("[data-success]")).toBeHidden();
-  expect(posts).toEqual([]);
+  const success = form.locator("[data-success]");
+  const submit = form.locator('button[type="submit"]');
+  const optionalConsent = form.locator('input[name="consent_optional"]');
+  // Playwright reads disabled state from controls, so check one inside the
+  // disabled <fieldset data-optional-fields>.
+  const optionalFields = form.locator("[data-optional-fields] #course-job");
+  const optionalKeys = ["job", "job_other", "ai_level", "purposes", "purpose_note", "referral", "referral_other"];
+  const fillRequired = async () => {
+    await form.locator('input[name="course"][value="oneday"]').check();
+    await form.locator('input[name="course_date"][value="12/20(일)"]').check();
+    await form.locator("#course-want").fill("가게 소개 쇼츠");
+    await form.locator("#course-assets").fill("없음");
+    await form.locator("#course-name").fill("테스트");
+    await form.locator("#course-phone").fill("010-0000-0000");
+  };
 
+  await form.locator('input[name="course_date"][value="12/20(일)"]').check();
+  await fillRequired();
+  // Native validation must block submission until both required consents are given.
+  await submit.click();
+  await expect(success).toBeHidden();
   await form.locator('input[name="consent_privacy"]').check();
-  await form.locator('button[type="submit"]').click();
-  await expect(form.locator("[data-success]")).toBeVisible();
-  await expect(form.locator("[data-success]")).toContainText("신청이 접수되었습니다");
+  await submit.click();
+  await expect(success).toBeHidden();
+  expect(posts).toEqual([]);
+  await form.locator('input[name="consent_age14"]').check();
+
+  // Optional items stay locked until the separate optional consent is checked,
+  // and values typed while consented are dropped once consent is withdrawn.
+  await expect(optionalFields).toBeDisabled();
+  await optionalConsent.check();
+  await expect(optionalFields).toBeEnabled();
+  await form.locator("#course-job").selectOption("other");
+  await expect(form.locator("#course-job-other")).toBeVisible();
+  await form.locator("#course-job-other").fill("꽃집");
+  await form.locator('input[name="ai_level"][value="work"]').check();
+  await form.locator('input[name="purposes"][value="automation"]').check();
+  await optionalConsent.uncheck();
+  await expect(optionalFields).toBeDisabled();
+  await expect(form.locator("#course-job-other")).toBeHidden();
+
+  await submit.click();
+  await expect(success).toBeVisible();
+  await expect(success).toContainText("신청이 접수되었습니다");
   expect(posts).toHaveLength(1);
   const [payload] = posts;
   expect(payload).toMatchObject({
@@ -286,11 +316,39 @@ test("course application sends only a complete, consented choice", async ({ page
     name: "테스트",
     phone: "010-0000-0000",
     consent_privacy: true,
+    consent_age14: true,
+    consent_version: "course-apply-2026-12-v1",
+    consent_optional: false,
+    marketing_sms: false,
+    marketing_kakao: false,
   });
   expect(payload.message).toContain("희망 날짜: 12/20(일)");
-  for (const raw of ["course", "course_date", "course_prior", "course_want", "course_assets"]) {
+  for (const raw of ["course", "course_date", "course_prior", "course_want", "course_assets", ...optionalKeys]) {
     expect(payload).not.toHaveProperty(raw);
   }
+
+  // Second application: optional consent and one marketing channel, chosen separately.
+  await fillRequired();
+  await form.locator('input[name="consent_privacy"]').check();
+  await form.locator('input[name="consent_age14"]').check();
+  await optionalConsent.check();
+  await form.locator("#course-job").selectOption("owner");
+  await form.locator('input[name="purposes"][value="automation"]').check();
+  await form.locator('input[name="purposes"][value="content"]').check();
+  await form.locator('input[name="marketing_kakao"]').check();
+  await submit.click();
+  await expect.poll(() => posts.length).toBe(2);
+  expect(posts[1]).toMatchObject({
+    consent_optional: true,
+    job: "owner",
+    purposes: ["automation", "content"],
+    marketing_sms: false,
+    marketing_kakao: true,
+  });
+  expect(posts[1]).not.toHaveProperty("job_other");
+  // The policy link on the form must land on the course-application section.
+  await expect(form.locator('a[href="/privacy#course-apply"]')).toHaveCount(1);
+  expect(fs.readFileSync(path.join(rootDir, "privacy.html"), "utf8")).toContain('id="course-apply"');
 });
 
 test("mobile menus preserve the primary public routes", async ({ page }, testInfo) => {
@@ -363,10 +421,21 @@ test("personal-information forms show explicit consent and privacy policy before
     const form = page.locator("[data-consultation-form]");
     await expect(form).toHaveCount(1);
     await expect(form.locator('input[name="consent_privacy"][type="checkbox"][required]')).toHaveCount(1);
-    await expect(form.locator('a[href*="privacy.html"]')).toHaveCount(1);
-    // Course applications are service notices only; no marketing opt-in is bundled.
+    await expect(form.locator('a[href*="privacy.html"], a[href^="/privacy#"]')).toHaveCount(1);
+    // No bundled marketing consent: marketing opt-ins, where present, are
+    // separate, optional and unchecked by default.
     await expect(form.locator('input[name="consent_marketing"]')).toHaveCount(0);
+    const marketing = form.locator('input[name^="marketing_"]');
+    for (const input of await marketing.all()) {
+      await expect(input).not.toBeChecked();
+      await expect(input).not.toHaveAttribute("required", /.*/);
+    }
   }
+  const courseForm = page.locator("form[data-course-apply]");
+  await page.goto("/paid-class.html", { waitUntil: "domcontentloaded" });
+  await expect(courseForm.locator('input[name="consent_age14"][type="checkbox"][required]')).toHaveCount(1);
+  await expect(courseForm.locator('input[name="consent_optional"]:not([required])')).toHaveCount(1);
+  await expect(courseForm.locator('input[name^="marketing_"]')).toHaveCount(2);
   // No public page may collect name/phone outside a consented consultation form.
   for (const pagePath of renderedPages) {
     await page.goto(`/${pagePath}`, { waitUntil: "domcontentloaded" });

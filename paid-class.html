@@ -105,7 +105,65 @@
             <div><label class="hig-label" for="course-assets">가지고 계신 자료·도구</label><textarea id="course-assets" name="course_assets" class="hig-input min-h-24" required maxlength="800" placeholder="예: 노트북(윈도우), ChatGPT 유료 구독, 제품 사진 20장. 없으면 '없음'"></textarea></div>
             <div><label class="hig-label" for="course-name">이름</label><input id="course-name" name="name" class="hig-input" required maxlength="40" autocomplete="name" placeholder="홍길동"></div>
             <div><label class="hig-label" for="course-phone">연락처</label><input id="course-phone" name="phone" class="hig-input" required type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="010-0000-0000"></div>
-            <label class="flex items-start gap-2 text-xs font-semibold text-neutral-600"><input class="mt-1" name="consent_privacy" type="checkbox" value="true" required><span>강의 신청 확인과 입금·장소 안내 연락을 위한 개인정보(이름, 연락처, 신청 내용) 수집·이용에 동의합니다. (필수)</span></label>
+            <div class="rounded-xl border border-neutral-200 p-4 text-sm" data-consent="required">
+              <p class="font-black text-neutral-900">[필수] 개인정보 수집·이용 동의</p>
+              <p class="mt-2 font-semibold text-neutral-600">ARSEN AI는 참가 신청 확인과 일정 안내를 위해 아래 정보를 수집·이용합니다.</p>
+              <ul class="mt-2 grid gap-1 font-semibold text-neutral-600">
+                <li>항목: 이름, 휴대전화 번호, 신청 과정·날짜, 신청 내용(만들고 싶은 것, 가진 자료·도구, 멤버십은 이전 참여 강의)</li>
+                <li>목적: 신청자 확인, 일정·장소 안내 및 변경 연락</li>
+                <li>보관: 과정 종료 후 1년(수료 확인 요청 대응), 이후 지체 없이 파기</li>
+              </ul>
+              <p class="mt-2 font-semibold text-neutral-600">동의를 거부할 수 있으나, 거부하면 참가 신청을 접수할 수 없습니다.</p>
+              <label class="mt-3 flex items-start gap-2 font-bold text-neutral-900"><input class="mt-1" name="consent_privacy" type="checkbox" value="true" required><span>위 개인정보 수집·이용에 동의합니다. (필수)</span></label>
+              <label class="mt-2 flex items-start gap-2 font-bold text-neutral-900"><input class="mt-1" name="consent_age14" type="checkbox" value="true" required><span>만 14세 이상입니다. (필수) 만 14세 미만은 <a class="underline" href="/contact">문의 채널</a>로 먼저 연락해 주세요.</span></label>
+            </div>
+            <div class="rounded-xl border border-neutral-200 p-4 text-sm" data-consent="optional">
+              <p class="font-black text-neutral-900">[선택] 맞춤 안내를 위한 추가 정보 수집·이용 동의</p>
+              <ul class="mt-2 grid gap-1 font-semibold text-neutral-600">
+                <li>항목: 직업·업종, AI 사용 수준, 수강 목적, 알게 된 경로</li>
+                <li>목적: 수업 난이도·사례 맞춤, 과정 개선 통계</li>
+                <li>보관: 과정 종료 후 1년, 통계는 개인을 알 수 없게 만든 뒤 보관</li>
+              </ul>
+              <p class="mt-2 font-semibold text-neutral-600">동의하지 않아도 참가 신청과 수강에 아무 불이익이 없습니다.</p>
+              <label class="mt-3 flex items-start gap-2 font-bold text-neutral-900"><input class="mt-1" name="consent_optional" type="checkbox" value="true" data-optional-consent><span>추가 정보 수집·이용에 동의하고 아래 항목을 적겠습니다. (선택)</span></label>
+              <fieldset class="mt-4 grid gap-4" data-optional-fields disabled>
+                <legend class="sr-only">선택 항목</legend>
+                <div><label class="hig-label" for="course-job">직업·업종</label>
+                  <select id="course-job" name="job" class="hig-input" data-other-toggle="course-job-other">
+                    <option value="">고르지 않음</option><option value="office">사무·관리</option><option value="sales">영업·마케팅</option><option value="owner">자영업·소상공인</option><option value="creator">프리랜서·크리에이터</option><option value="education">교육·강사</option><option value="it">IT·개발</option><option value="student">학생</option><option value="other">기타</option>
+                  </select>
+                  <input id="course-job-other" name="job_other" class="hig-input mt-2 hidden" maxlength="40" placeholder="직업·업종 직접 입력" aria-label="직업·업종 직접 입력" disabled></div>
+                <fieldset class="grid gap-2"><legend class="hig-label">AI 사용 수준</legend>
+                  <div class="flex flex-wrap gap-x-4 gap-y-2 font-semibold">
+                    <label class="flex items-center gap-2"><input type="radio" name="ai_level" value="first">처음</label>
+                    <label class="flex items-center gap-2"><input type="radio" name="ai_level" value="sometimes">가끔 사용</label>
+                    <label class="flex items-center gap-2"><input type="radio" name="ai_level" value="work">업무에 사용</label>
+                    <label class="flex items-center gap-2"><input type="radio" name="ai_level" value="builder">직접 만듦</label>
+                  </div></fieldset>
+                <fieldset class="grid gap-2"><legend class="hig-label">수강 목적 (여러 개 선택 가능)</legend>
+                  <div class="flex flex-wrap gap-x-4 gap-y-2 font-semibold">
+                    <label class="flex items-center gap-2"><input type="checkbox" name="purposes" value="automation">업무 자동화</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" name="purposes" value="content">콘텐츠·영상 제작</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" name="purposes" value="business">부업·창업</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" name="purposes" value="study">공부·자기계발</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" name="purposes" value="team">팀·회사 도입</label>
+                  </div>
+                  <textarea name="purpose_note" class="hig-input min-h-20" maxlength="300" placeholder="더 적고 싶은 목적이 있으면 적어 주세요 (300자)" aria-label="수강 목적 메모"></textarea></fieldset>
+                <div><label class="hig-label" for="course-referral">알게 된 경로</label>
+                  <select id="course-referral" name="referral" class="hig-input" data-other-toggle="course-referral-other">
+                    <option value="">고르지 않음</option><option value="search">검색</option><option value="youtube">유튜브</option><option value="blog">블로그</option><option value="kakao">카카오톡 오픈채팅</option><option value="sns">인스타그램·SNS</option><option value="friend">지인 소개</option><option value="prior">이전 강의</option><option value="other">기타</option>
+                  </select>
+                  <input id="course-referral-other" name="referral_other" class="hig-input mt-2 hidden" maxlength="40" placeholder="알게 된 경로 직접 입력" aria-label="알게 된 경로 직접 입력" disabled></div>
+              </fieldset>
+            </div>
+            <div class="rounded-xl border border-neutral-200 p-4 text-sm" data-consent="marketing">
+              <p class="font-black text-neutral-900">[선택] 광고성 정보 수신 동의</p>
+              <p class="mt-2 font-semibold text-neutral-600">새 강의·할인·행사 소식을 아래에서 고른 방법으로 받겠습니다. 동의는 언제든 철회할 수 있으며, 2년마다 수신 동의 여부를 다시 확인합니다. 동의하지 않아도 신청에 불이익이 없습니다.</p>
+              <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-bold text-neutral-900">
+                <label class="flex items-center gap-2"><input type="checkbox" name="marketing_sms" value="true">문자</label>
+                <label class="flex items-center gap-2"><input type="checkbox" name="marketing_kakao" value="true">카카오톡</label>
+              </div>
+            </div>
             <div class="rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm" data-refund-policy>
               <p class="font-black text-neutral-900">취소·환불 기준</p>
               <ul class="mt-2 grid gap-2 font-semibold text-neutral-600">
@@ -114,7 +172,7 @@
               </ul>
             </div>
             <button class="btn-dark" type="submit">강의 신청</button>
-            <p class="text-xs font-semibold text-neutral-500">수집 목적은 강의 신청 확인과 안내 연락이며, 광고성 소식은 보내지 않습니다. 보유 기간과 철회 방법은 <a class="underline" href="https://apply.arsen-ai.com/frontend/privacy.html">개인정보처리방침</a>에서 확인할 수 있습니다.</p>
+            <p class="text-xs font-semibold text-neutral-500">광고성 소식은 위에서 따로 동의한 방법으로만 보냅니다. 보유 기간, 철회 방법, 개인정보 보호책임자는 <a class="underline" href="/privacy#course-apply">개인정보처리방침</a>에서 확인할 수 있습니다.</p>
             <p class="hidden rounded-xl bg-emerald-50 p-4 text-sm font-bold text-emerald-700" data-success role="status">신청이 접수되었습니다.</p>
             <p class="hidden rounded-xl bg-red-50 p-4 text-sm font-bold text-red-700" data-error role="alert">신청 접수 중 오류가 발생했습니다.</p>
           </div>
@@ -129,6 +187,6 @@
       <div class="text-sm text-neutral-500"><p class="font-bold text-neutral-900">채널</p><div class="mt-3 flex flex-wrap gap-2"><a class="btn-outline" href="https://www.youtube.com/@Arsene-ai">유튜브</a><a class="btn-outline" href="https://open.kakao.com/o/s88zv6pf">카카오톡</a><a class="btn-outline" href="https://open.kakao.com/o/gm9tRoJh">정보방</a></div></div>
     </div>
   </footer>
-  <script src="assets/site.js?v=700"></script>
+  <script src="assets/site.js?v=730"></script>
 </body>
 </html>

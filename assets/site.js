@@ -143,6 +143,26 @@
         box.querySelectorAll("input, textarea").forEach((field) => { field.disabled = !membership; });
       });
     };
+    // 730: 선택 동의를 해야 선택 항목을 적을 수 있고, 동의를 끄면 적은 값은 보내지 않는다.
+    const optionalConsent = form.querySelector("[data-optional-consent]");
+    const optionalFields = form.querySelector("[data-optional-fields]");
+    const syncOther = () => {
+      form.querySelectorAll("[data-other-toggle]").forEach((select) => {
+        const other = form.querySelector(`#${select.dataset.otherToggle}`);
+        if (!other) return;
+        const show = select.value === "other" && !select.disabled && !(optionalFields && optionalFields.disabled);
+        other.classList.toggle("hidden", !show);
+        other.disabled = !show;
+      });
+    };
+    const syncOptional = () => {
+      if (optionalFields) optionalFields.disabled = !(optionalConsent && optionalConsent.checked);
+      syncOther();
+    };
+    if (optionalConsent) optionalConsent.addEventListener("change", syncOptional);
+    form.querySelectorAll("[data-other-toggle]").forEach((select) => select.addEventListener("change", syncOther));
+    form.addEventListener("reset", () => window.setTimeout(syncOptional, 0));
+    syncOptional();
     form.querySelectorAll("input[name='course']").forEach((input) => input.addEventListener("change", sync));
     form.addEventListener("reset", () => window.setTimeout(sync, 0));
     document.querySelectorAll("[data-course-pick]").forEach((link) => {
@@ -204,6 +224,21 @@
         `만들고 싶은 것: ${want.slice(0, 800)}`,
         `가지고 있는 자료·도구: ${assets.slice(0, 800)}`,
       ].filter(Boolean).join("\n");
+      // 730: 필수·선택·광고 동의를 따로 보낸다. 선택 동의가 없으면 선택 항목은 보내지 않는다.
+      if (String(payload.consent_age14 || "") !== "true") throw new Error("만 14세 이상만 온라인으로 신청할 수 있습니다. 14세 미만은 문의 채널로 연락해 주세요.");
+      payload.consent_version = "course-apply-2026-12-v1";
+      payload.consent_age14 = true;
+      payload.consent_optional = String(payload.consent_optional || "") === "true";
+      const optionalKeys = ["job", "job_other", "ai_level", "purpose_note", "referral", "referral_other"];
+      if (payload.consent_optional) {
+        payload.purposes = new FormData(form).getAll("purposes");
+        optionalKeys.forEach((key) => { if (payload[key] === "") delete payload[key]; });
+      } else {
+        optionalKeys.forEach((key) => delete payload[key]);
+        delete payload.purposes;
+      }
+      payload.marketing_sms = String(payload.marketing_sms || "") === "true";
+      payload.marketing_kakao = String(payload.marketing_kakao || "") === "true";
       delete payload.course;
       delete payload.course_prior;
       delete payload.course_date;
