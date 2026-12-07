@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>아르센 공모전 · 지원사업 찾기 | ARSEN AI</title>
+  <meta name="description" content="기업마당·K-Startup·보조금24·복지로·부처 RSS 등 정부·지자체 지원사업과 AI·창작 공모전을 한곳에서 찾고, 아르센 무료 프롬프트 자료실로 지원서 초안까지 이어 쓰는 공고 모음 서비스입니다.">
+  <link rel="canonical" href="https://arsen-ai.com/contest/">
+  <script>
+    (function () {
+      var stored = null;
+      try {
+        stored = localStorage.getItem('arsen-contest-theme') || localStorage.getItem('arsen-assistant-theme');
+      } catch (e) {}
+      var prefersDark = false;
+      try { prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+      var theme = (stored === 'light' || stored === 'dark') ? stored : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.style.colorScheme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">공고 목록으로 건너뛰기</a>
+
+  <header class="site-bar">
+    <div class="wrap site-bar-inner">
+      <div class="brand-group">
+        <a class="brand-link" href="/">
+          <img src="../assets/home324/gureumsongi.png" width="28" height="28" alt="">
+          <span>ARSEN AI</span>
+        </a>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-service">아르센 공모전 · 지원사업 찾기</span>
+      </div>
+      <div class="bar-actions">
+        <a class="bar-link" href="/">홈</a>
+        <a class="bar-link" href="/prompts/">무료 프롬프트 자료실</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="화면 테마 전환" aria-pressed="false">
+          <span id="theme-toggle-label">어둡게</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="update-banner" role="region" aria-label="공고 갱신 기준 안내">
+    <div class="wrap update-banner-inner">
+      <span class="update-pill" id="verified-badge">
+        <span class="update-dot" aria-hidden="true"></span>
+        <span id="verified-badge-text">공고 갱신일: 불러오는 중 · 공식 OpenAPI·RSS 원문 기준</span>
+      </span>
+      <span id="verified-note">공식 OpenAPI·RSS와 주최 기관 원문을 바탕으로 정리했습니다. 최종 신청 자격과 마감 시각은 각 기관 공식 공고 원문에서 확인하세요.</span>
+    </div>
+  </div>
+
+  <section class="hero" aria-labelledby="page-title">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="hero-kicker">아르센 공고 모음 · 지원서 초안 연결</p>
+        <h1 id="page-title">아르센 공모전 · 지원사업 찾기</h1>
+        <p class="hero-lead">
+          정부·지자체 지원사업과 AI·창작 공모전을 한곳에서 살펴보고, 마음에 드는 공고를 열면 아르센 무료 프롬프트 자료실로 바로 이어서 지원서·제안서 초안을 쓸 수 있습니다.
+        </p>
+      </div>
+      <div class="hero-stats" aria-label="접수 공고 현황 요약">
+        <div class="stat-box">
+          <span class="stat-label">진행 중 공고</span>
+          <strong class="stat-value" id="stat-total">0건</strong>
+        </div>
+        <div class="stat-box stat-box--warn">
+          <span class="stat-label">7일 내 마감</span>
+          <strong class="stat-value" id="stat-urgent">0건</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">상시 접수</span>
+          <strong class="stat-value" id="stat-ongoing">0건</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main-content" class="main-content">
+    <div class="wrap">
+      <!-- 상단 큰 검색창 -->
+      <form id="search-form" class="hero-search-form" role="search" aria-label="공고 검색">
+        <div class="hero-search-box">
+          <span class="hero-search-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7.5"></circle>
+              <line x1="20" y1="20" x2="16.4" y2="16.4"></line>
+            </svg>
+          </span>
+          <label class="sr-only" for="search-input">공고 제목, 기관명, 키워드 검색</label>
+          <input id="search-input" class="hero-search-input" type="search" placeholder="제목, 기관명, 키워드 검색 (예: AI, 소상공인, 청년)" autocomplete="off">
+          <button id="search-clear" class="search-clear" type="button" aria-label="검색어 지우기" hidden>×</button>
+        </div>
+        <button id="search-submit" class="btn-primary hero-search-submit" type="submit">검색</button>
+      </form>
+
+      <!-- 상단 메인 탭 -->
+      <div class="main-tabs" role="tablist" aria-label="공고 분류 탭">
+        <button id="tab-all" class="main-tab" type="button" role="tab" aria-selected="true" data-tab="all" aria-controls="notice-panel">
+          <span>전체</span>
+          <span class="tab-count" id="count-all">0</span>
+        </button>
+        <button id="tab-policy" class="main-tab" type="button" role="tab" aria-selected="false" data-tab="policy" aria-controls="notice-panel" tabindex="-1">
+          <span>지원사업·정책</span>
+          <span class="tab-count" id="count-policy">0</span>
+        </button>
+        <button id="tab-contest" class="main-tab" type="button" role="tab" aria-selected="false" data-tab="contest" aria-controls="notice-panel" tabindex="-1">
+          <span>공모전 (AI·창작)</span>
+          <span class="tab-count" id="count-contest">0</span>
+        </button>
+      </div>
+
+      <!-- 눈에 띄는 필터 버튼 바 -->
+      <section class="controls-panel" aria-label="필터 및 정렬">
+        <div class="controls-toolbar">
+          <button id="filter-toggle-btn" class="filter-toggle-btn" type="button" aria-expanded="false" aria-controls="filter-groups">
+            <span id="filter-toggle-label">필터 열기</span>
+            <span class="filter-toggle-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="toolbar-right">
+            <label class="sr-only" for="source-select">출처 선택</label>
+            <select id="source-select" class="sort-select">
+              <option value="전체">출처: 전체</option>
+            </select>
+            <label class="sr-only" for="sort-select">정렬 기준</label>
+            <select id="sort-select" class="sort-select">
+              <option value="deadline">마감 임박순</option>
+              <option value="verified">최신 등록순</option>
+              <option value="ongoing">상시 포함 (상시 우선)</option>
+            </select>
+            <button id="fav-filter-btn" class="toggle-filter-btn" type="button" aria-pressed="false">
+              <span aria-hidden="true">★</span>
+              <span>관심 공고만</span>
+              <span class="toggle-badge" id="fav-count">(0)</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="filter-groups" class="filter-groups">
+          <div class="filter-row">
+            <span class="filter-label" id="filter-field-label">분류</span>
+            <div class="chip-list" id="chips-field" role="group" aria-labelledby="filter-field-label"></div>
+          </div>
+          <div class="filter-row">
+            <span class="filter-label" id="filter-region-label">지역</span>
+            <div class="chip-list" id="chips-region" role="group" aria-labelledby="filter-region-label"></div>
+          </div>
+          <div class="filter-row">
+            <span class="filter-label" id="filter-target-label">대상</span>
+            <div class="chip-list" id="chips-target" role="group" aria-labelledby="filter-target-label"></div>
+          </div>
+          <div class="filter-row">
+            <span class="filter-label" id="filter-deadline-label">마감일</span>
+            <div class="chip-list" id="chips-deadline" role="group" aria-labelledby="filter-deadline-label"></div>
+          </div>
+        </div>
+
+        <div id="active-filter-bar" class="active-filter-bar" hidden>
+          <div class="active-filter-chips" id="active-filter-chips" aria-label="선택된 필터"></div>
+          <button id="reset-filters-btn" class="reset-btn" type="button">필터 초기화</button>
+        </div>
+      </section>
+
+      <!-- 첫 화면 추천 큐레이션 묶음 (기본 진입 시 표시, 필터/검색 시 자동 숨김) -->
+      <section id="curation-section" class="curation-section" aria-label="추천 공고 묶음">
+        <div class="curation-block" id="curation-urgent">
+          <div class="curation-head">
+            <div>
+              <h2 class="curation-title">마감 임박</h2>
+              <p class="curation-sub">7일 내 마감되는 주요 공고</p>
+            </div>
+            <button id="more-urgent-btn" class="curation-more-btn" type="button">더 보기 →</button>
+          </div>
+          <ul id="curation-urgent-grid" class="card-grid card-grid--curation"></ul>
+        </div>
+
+        <div class="curation-block" id="curation-new">
+          <div class="curation-head">
+            <div>
+              <h2 class="curation-title">새로 올라온</h2>
+              <p class="curation-sub">최근 등록·갱신된 공고</p>
+            </div>
+            <button id="more-new-btn" class="curation-more-btn" type="button">더 보기 →</button>
+          </div>
+          <ul id="curation-new-grid" class="card-grid card-grid--curation"></ul>
+        </div>
+
+        <div class="curation-block" id="curation-categories">
+          <div class="curation-head">
+            <div>
+              <h2 class="curation-title">인기 분류</h2>
+              <p class="curation-sub">관심 분야를 눌러 바로 좁혀 보세요</p>
+            </div>
+            <button id="more-categories-btn" class="curation-more-btn" type="button">전체 분류 보기</button>
+          </div>
+          <div id="curation-category-grid" class="category-grid" role="group" aria-label="인기 분류 바로가기"></div>
+        </div>
+      </section>
+
+      <!-- 전체 공고 목록 섹션 -->
+      <section id="list-section" class="list-section" aria-labelledby="list-heading">
+        <div class="result-bar">
+          <div class="result-heading-group">
+            <h2 id="list-heading" class="list-heading">전체 공고</h2>
+            <p class="result-count" id="result-summary" aria-live="polite">
+              총 <strong id="visible-count">0</strong>건<span id="page-summary-hint" class="result-hint"></span><span id="closed-hint" class="result-hint"></span>
+            </p>
+          </div>
+          <div class="result-actions">
+            <button id="curation-restore-btn" class="curation-toggle-btn" type="button" hidden>추천 묶음 다시 보기</button>
+          </div>
+        </div>
+
+        <!-- 카드 리스트 패널 -->
+        <section id="notice-panel" role="tabpanel" aria-labelledby="tab-all">
+          <ul id="card-grid" class="card-grid"></ul>
+
+          <!-- 20건 단위 숫자 페이지 나누기 -->
+          <nav id="pagination-nav" class="pagination-nav" aria-label="공고 목록 페이지 이동" hidden>
+            <p id="pagination-status" class="pagination-status"></p>
+            <div id="pagination-controls" class="pagination-controls"></div>
+          </nav>
+
+          <div id="empty-state" class="empty-state" hidden>
+            <h2>조건에 맞는 공고가 없습니다</h2>
+            <p id="empty-reason">검색어나 선택한 필터 조건을 줄이면 접수 중인 공고를 다시 볼 수 있습니다.</p>
+            <button id="empty-reset-btn" class="btn-primary" type="button">필터 초기화</button>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <section class="footer-sources" aria-labelledby="footer-sources-title">
+        <h2 id="footer-sources-title">실제 연동된 공식 공고 출처</h2>
+        <ul id="footer-source-list" class="footer-source-list"></ul>
+      </section>
+
+      <div class="footer-notice">
+        <p><strong>아르센 공모전 · 지원사업 찾기</strong> · 기준일 <span id="footer-today">2026-12-05</span> (KST)</p>
+        <p>이 페이지의 공고 요약과 분류는 탐색을 돕기 위한 참고 정보이며, 아르센이 직접 주관·보증하는 사업이 아닙니다. 최종 신청 자격, 세부 지원 조건, 제출 서류 및 마감 시각은 반드시 각 기관의 공식 공고 원문에서 확인해 주세요.</p>
+        <p>기업마당 공고는 중소벤처기업부 공공저작물 제3유형(출처표시·변경금지) 조건에 따라 원제목과 원뜻을 유지해 제공합니다.</p>
+        <p>선택한 필터 조건, 관심 공고 목록, 화면 테마 설정은 서버로 전송되거나 저장되지 않고 이용자 기기의 브라우저 저장소(localStorage)에만 보관됩니다.</p>
+      </div>
+
+      <div class="footer-links">
+        <a href="/">ARSEN AI 홈</a>
+        <a href="/prompts/">아르센 무료 프롬프트 자료실</a>
+        <a href="/links">모임 링크 모음</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 맨 위로 가기 플로팅 버튼 -->
+  <button id="back-to-top" class="back-to-top" type="button" aria-label="페이지 맨 위로 이동" hidden>
+    <span class="back-to-top-arrow" aria-hidden="true">↑</span>
+    <span>맨 위로</span>
+  </button>
+
+  <!-- 상세 모달 -->
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <div class="card-badges" id="modal-badges"></div>
+      <div class="modal-header-actions">
+        <button id="modal-fav-btn" class="bookmark-btn" type="button" aria-pressed="false">
+          <span aria-hidden="true">☆</span>
+          <span>관심</span>
+        </button>
+        <button id="modal-close-btn" class="modal-close-btn" type="button">닫기</button>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-title-block">
+        <h2 id="modal-title"></h2>
+        <p class="modal-agency" id="modal-agency"></p>
+      </div>
+
+      <p class="modal-summary" id="modal-summary"></p>
+
+      <dl class="modal-dl">
+        <dt>신청 대상</dt>
+        <dd id="modal-target"></dd>
+        <dt>지원·시상</dt>
+        <dd id="modal-benefit"></dd>
+        <dt>접수 기간</dt>
+        <dd id="modal-period"></dd>
+        <dt>지역 · 분류</dt>
+        <dd id="modal-region-field"></dd>
+        <dt>공식 출처</dt>
+        <dd id="modal-source"></dd>
+      </dl>
+
+      <div class="arsen-prompt-box" aria-labelledby="arsen-box-heading">
+        <span class="arsen-prompt-kicker" id="arsen-box-heading">ARSEN 무료 프롬프트 연결</span>
+        <strong class="arsen-prompt-title" id="modal-prompt-title"></strong>
+        <p class="arsen-prompt-desc" id="modal-prompt-reason"></p>
+        <div class="arsen-prompt-actions">
+          <button id="modal-copy-btn" class="btn-secondary" type="button">
+            공고 요약 복사 (프롬프트 입력용)
+          </button>
+        </div>
+        <p id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></p>
+        <p class="arsen-prompt-sub">
+          자격 조건이 애매하다면 <a id="modal-eligibility-link" href="/prompts/#event-eligibility" target="_blank" rel="noopener noreferrer">기관 문의 문안 프롬프트 ↗</a>도 함께 쓸 수 있습니다.
+        </p>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <span class="modal-verified" id="modal-verified"></span>
+      <div class="modal-footer-actions">
+        <a id="modal-prompt-link" class="btn-primary" href="/prompts/" target="_blank" rel="noopener noreferrer">
+          이 공고 지원서, AI로 초안 쓰기 ↗
+        </a>
+        <a id="modal-source-link" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer">
+          공식 공고 보기 ↗
+        </a>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="./data/samples-inline.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

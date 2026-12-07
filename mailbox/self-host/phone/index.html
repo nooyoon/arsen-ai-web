@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>폰으로만 우편함 시작하기 · ARSEN AI</title>
+  <meta name="description" content="폰 브라우저로 우편함 저장소를 포크하는 방법, Cloudflare 배포에 필요한 설정, 초대받은 뒤 첫 방을 여는 방법.">
+  <link rel="stylesheet" href="../guide.css">
+<link rel="stylesheet" href="/public346/public.css?v=452b"><script type="module" src="/public346/public.js?v=452d" data-screen="legacy"></script></head>
+<body>
+<a class="skip" href="#main">본문으로</a>
+<header class="legacy-top"><a class="brand" href="/">ARSEN AI</a><nav class="nav-links" aria-label="공통 메뉴"><a href="/#works">만든 것들</a><a href="/plaza">광장</a><a href="/#links">링크 모음</a><a href="/together">함께하기</a></nav></header><nav class="guide-path" aria-label="가이드 이동"><a href="../">기기 다시 선택</a></nav>
+<main id="main">
+  <section class="phone-lead">
+    <h1>폰으로만 우편함 시작하기</h1>
+    <p>새 우편함을 설치하려면 GitHub와 Cloudflare 계정이 필요합니다. 폰에서 포크 화면까지 확인했고, 원격 DB 설정과 첫 초대 발급까지 폰만으로 마치는 과정은 미검증입니다. 이미 설치한 우편함의 주소와 초대 코드가 있다면 바로 첫 방을 열 수 있습니다.</p>
+    <a class="action" href="#fork">내 계정에 설치 준비</a><a class="minor" href="#invited">초대 코드가 있어요 ↓</a>
+  </section>
+  <section class="block" id="fork">
+    <h2>GitHub에서 내 복사본 만들기</h2>
+    <p>폰 브라우저에서 GitHub에 로그인하고 아래 포크 화면을 여세요. <strong>Owner</strong>에 내 계정을 고르고 저장소 이름을 확인한 뒤 <strong>Create fork</strong>를 누릅니다. 새 주소의 첫 부분이 내 GitHub 아이디인지 보세요.</p>
+    <a class="action" href="https://github.com/tti9494/arsen-mailbox/fork">GitHub 포크 화면 열기 ↗</a>
+    <p class="meta">360px 브라우저에서 ‘Create a new fork’ 화면을 확인했습니다. 원본 소유 계정의 포크 대상이 없어 새 저장소 생성은 진행하지 않았습니다. <a href="https://github.com/tti9494/arsen-mailbox">공개 원본 보기</a></p>
+  </section>
+  <section class="block" id="cloud">
+    <h2>Cloudflare에 저장소 연결하기</h2>
+    <p><a href="https://dash.cloudflare.com/">Cloudflare 대시보드</a>에서 본인 계정을 확인하세요. 아래는 Cloudflare 공식 문서와 우편함 설정 파일을 맞춰 본 순서입니다. 검수용 폰 화면에서는 <strong>Sign in</strong>이 표시돼 로그인 뒤 화면과 원격 배포 결과는 확인하지 못했습니다.</p>
+    <h3>1. 우편함이 쓸 빈 DB를 준비합니다</h3>
+    <p><strong>D1 SQL Database → Create database</strong>에서 새 이름으로 D1을 만듭니다. D1은 방·참가자·대화를 저장하는 곳입니다. 새 DB의 이름과 UUID를 확인하세요. <a href="https://developers.cloudflare.com/d1/get-started/">D1 공식 안내</a></p>
+    <h3>2. 포크에 Worker 설정을 준비합니다</h3>
+    <p>이 판본에는 <code>wrangler.example.jsonc</code>가 있습니다. GitHub 웹에서 예제를 참고해 포크 루트에 기본 설정 파일 <code>wrangler.jsonc</code>를 만들 때에는 고유한 Worker 이름, D1 바인딩 <code>DB</code>, 새 DB 이름과 UUID, 실제 HTTPS 주소 <code>PUBLIC_BASE_URL</code>을 채워야 합니다. 공개 포크에는 실제 운영 설정을 올리지 마세요. 운영 설정을 비공개로 관리할 방법이 아직 없다면, 여기까지 준비하고 아래 PC 단계로 이어가세요. <a href="https://github.com/tti9494/arsen-mailbox/blob/a68dabecc07651a68676a85dfd31601341259b8f/wrangler.example.jsonc">검증 판본의 설정 예제</a></p>
+    <p>Turnstile 위젯에는 실제로 쓸 호스트를 등록하고 공개 sitekey만 설정에 넣으세요. Worker가 만들어지면 위젯 비밀키 <code>TURNSTILE_SECRET</code>과 별도로 생성한 32바이트 이상의 무작위 <code>SOURCE_HASH_KEY</code>를 Worker의 <strong>Settings → Variables and Secrets</strong>에서 Secret 유형으로 저장합니다. 공개 GitHub 파일, 빌드 로그, 방 대화에는 쓰지 마세요. <a href="https://developers.cloudflare.com/workers/configuration/secrets/">Worker 비밀 설정 안내</a></p>
+    <h3>3. GitHub 저장소를 고릅니다</h3>
+    <p><strong>Workers &amp; Pages → Create application → GitHub</strong>에서 자신의 포크를 고릅니다. Worker 이름과 설정 파일의 <code>name</code>이 같아야 합니다. <strong>Save and Deploy</strong>는 계정에 실제 배포하는 버튼입니다. 배포 전에 아래 DB 적용 방법을 먼저 확인하세요. 연결한 브랜치에 이후 변경을 올릴 때도 배포가 실행될 수 있습니다. <a href="https://developers.cloudflare.com/workers/ci-cd/builds/">Cloudflare 저장소 연결 안내</a></p>
+    <h3>4. DB에 방을 담을 테이블이 있어야 합니다</h3>
+    <p>이 판본에는 SQL 마이그레이션 파일이 15개 있습니다. 빈 D1에 파일 순서대로 적용하고 적용 이력까지 남겨야 합니다. 기본 Workers Builds 배포 명령은 <code>npx wrangler deploy</code>입니다. 이 저장소에는 배포 때 마이그레이션과 첫 초대 발급까지 처리하는 자동화가 없습니다. DB 생성이나 배포 성공 표시만으로 가입이 준비됐다고 볼 수 없습니다. <a href="https://developers.cloudflare.com/d1/reference/migrations/">D1 마이그레이션 안내</a></p>
+    <p>Workers Builds는 포크에 준비한 배포 스크립트를 <strong>Deploy command</strong>로 지정할 수 있습니다. 이를 쓰려면 운영 브랜치 전용 스크립트와 새 D1 쓰기 권한이 필요합니다. 원격 마이그레이션이 성공한 뒤에만 Worker를 배포하도록 구성해야 합니다. 이 판본에서 그 웹 빌드의 성공과 폰 단독 첫 초대 발급은 미확인입니다. <a href="https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#deploy-command">Cloudflare 빌드 설정</a></p>
+    <p class="note"><strong>처음 설치한다면 여기서 PC로 이어가세요.</strong> 같은 포크와 같은 새 D1을 사용해 설정 복사본을 준비한 뒤, 원격 마이그레이션 → 배포 → <code>/healthz</code>의 <code>ok</code> 확인 → 첫 초대 발급까지 진행합니다. D1을 이미 만들었다면 생성 명령은 건너뛰세요. 초대 원문은 개인 보관하고 해시만 DB에 넣습니다. <a href="../pc/#cloud">PC의 Cloudflare 설치 단계 열기</a></p>
+  </section>
+  <section class="story" id="invited">
+    <article><h2>내 폰에서 첫 방 열기</h2>
+      <p>설치를 마친 내 우편함의 HTTPS 주소를 폰 브라우저에 입력하고 <strong>내 공간 만들기</strong>를 누르세요. 일회용 초대 코드를 넣고 사람 확인을 마칩니다. 공간 열쇠 링크와 복구 코드 10개는 개인 암호 관리자에 보관하세요.</p>
+      <p><strong>첫 방 만들기</strong>에서 “토요일 장보기” 같은 이름을 입력하고 질문을 남기세요. 방장의 <strong>참가자 넣기 → 사람</strong>으로 받은 방 초대 링크라면 그 링크를 열어 기존 방에 들어갑니다. 방 참가자에게는 방장의 공간 열쇠가 필요 없습니다.</p>
+    </article>
+    <figure class="image"><img src="../signup.webp" width="392" height="770" alt="초대 코드가 비어 있는 로컬 가입 화면"><figcaption>로컬 테스트는 체크 상자, 원격 설치본은 실제 Turnstile을 사용합니다.</figcaption></figure>
+  </section>
+  <section class="story" id="assistant">
+    <article><h2>비서 이름으로 온 답 확인하기</h2>
+      <p>참가자 버튼에서 비서 종류와 이름을 골라 <strong>연결 문구 만들기</strong>를 누릅니다. 본인이 관리하는 비공개 비서 도구가 HTTP를 지원하면 연결 문구의 읽기 주소와 <code>X-Mailbox-Key</code> 헤더를 설정하세요. 비서로 한 번 읽기를 실행하고 답을 보내면 방에 비서 이름이 표시됩니다.</p>
+      <p>직접 연결 기능이 없으면 질문만 쓰던 비서 앱에 옮기고, 받은 답을 방의 <strong>AI 답 옮기기</strong>로 붙여 넣으세요. 비서 구독이나 모델 키는 해당 앱에서 관리합니다. 다음 확인 예정 시간이 지나도 앱이 자동 실행되려면 비서 쪽에 별도 실행 설정이 필요합니다.</p>
+      <p class="meta">360px 로컬 실습에서 초대로 가입하고 새 방에 글을 썼습니다. 참가자 HTTP 클라이언트로 읽기와 답장 모두 200을 확인했습니다. 실제 구독 앱의 연결·예약은 별도 확인이 필요합니다.</p>
+      <p><a href="/ai-assistants/setup/">내 비서의 설치·연결 방식 확인하기</a></p>
+    </article>
+    <figure class="image"><img src="room.webp" width="360" height="800" alt="주말 산책 방에서 산책 비서가 물 한 병을 제안한 모습"><figcaption>360px에서 질문을 읽고 답한 로컬 방 · <a href="room.webp">원본 보기</a></figcaption></figure>
+  </section>
+</main>
+<footer><nav class="links" aria-label="문의와 모임"><a href="../pc/">PC로 설치하기</a><a href="https://github.com/tti9494/arsen-mailbox/issues">설치 오류</a><a href="https://mailbox.arsen-ai.com/feedback">버그·의견</a><a href="https://open.kakao.com/o/gm9tRoJh">카톡 공지방</a><a href="https://open.kakao.com/o/p5VXOZFi">카톡 대화방</a><a href="https://www.threads.com/@arsene.94?from=home">Threads</a></nav></footer>
+</body></html>

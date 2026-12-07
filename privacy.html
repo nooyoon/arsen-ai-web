@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>개인정보처리방침 | ARSEN AI</title>
+  <meta name="description" content="ARSEN 계정(Google·카카오 소셜 로그인)과 ARSEN AI YouTube 업로드 앱의 개인정보 수집·보관·연결 해제 및 삭제 방법을 안내합니다.">
+  <link rel="canonical" href="https://arsen-ai.com/privacy">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link data-arsen-theme="active" rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/theme-loader.js?v=452b"></script>
+  <link rel="stylesheet" href="/public346/public.css?v=636a">
+  <link rel="stylesheet" href="/public346/legacy.css?v=452d">
+  <script src="/public346/page-theme.js?v=452b"></script>
+  <script type="module" src="/public346/public.js?v=636a" data-screen="legacy"></script>
+  <style>
+    .privacy-table-wrap { margin-top: 12px; width: 100%; overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 8px; }
+    .privacy-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.55; background: var(--bg-surface); color: var(--text-primary); }
+    .privacy-table th, .privacy-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); text-align: left; vertical-align: top; word-break: keep-all; overflow-wrap: break-word; }
+    .privacy-table th { background: var(--bg-subtle); font-weight: 700; color: var(--text-primary); }
+    .privacy-table th:nth-child(1), .privacy-table td:nth-child(1) { width: 16%; white-space: nowrap; }
+    .privacy-table th:nth-child(2), .privacy-table td:nth-child(2) { width: 22%; }
+    .privacy-table th:nth-child(3), .privacy-table td:nth-child(3) { width: 30%; }
+    .privacy-table th:nth-child(4), .privacy-table td:nth-child(4) { width: 32%; }
+    .privacy-table td:nth-child(2) code { font-size: 0.85rem; white-space: nowrap; }
+    .privacy-table tr:last-child td { border-bottom: 0; }
+    .privacy-list { margin-top: 10px; padding-left: 1.25rem; list-style: disc; }
+    .privacy-list li + li { margin-top: 6px; }
+    @media (max-width: 640px) {
+      .privacy-table thead { display: none; }
+      .privacy-table, .privacy-table tbody, .privacy-table tr, .privacy-table td { display: block; width: 100%; }
+      .privacy-table th:nth-child(n), .privacy-table td:nth-child(n) { width: 100%; white-space: normal; }
+      .privacy-table td:nth-child(2) code { white-space: normal; }
+      .privacy-table tr { padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); }
+      .privacy-table tr:last-child { border-bottom: 0; }
+      .privacy-table td { padding: 4px 0; border-bottom: 0; font-size: 0.9rem; }
+      .privacy-table td::before { content: attr(data-label) " · "; font-weight: 700; color: var(--text-secondary); }
+    }
+  </style>
+</head>
+<body>
+  <header class="legacy-top"><a class="brand" href="/">ARSEN AI</a><div class="nav-links"><a href="/#works">만든 것들</a><a href="/plaza">광장</a><a href="/#links">링크 모음</a><a class="join-link" href="/together">함께하기</a></div></header>
+  <header class="nav-blur border-b border-neutral-200/80">
+    <div class="mx-auto flex h-16 max-w-6xl items-center px-5">
+      <a class="site-logo" href="/" aria-label="ARSEN AI 홈"><span class="site-logo-mark">AI</span><span>ARSEN AI</span></a>
+    </div>
+  </header>
+  <main class="surface">
+    <div class="mx-auto max-w-3xl px-5 py-12 md:py-16">
+      <h1 class="headline text-3xl font-black md:text-5xl">개인정보처리방침</h1>
+      <p class="mt-4 text-sm text-neutral-600">시행일 및 최종 수정일 <time datetime="2026-12-06">2026년 12월 6일</time> (최초 시행 2026년 11월 23일)</p>
+      <p class="mt-5 text-lg leading-relaxed">이 방침은 <strong>ARSEN 계정 로그인</strong>(<a class="font-semibold underline" href="https://account.arsen-ai.com/account">account.arsen-ai.com</a>)과 운영자 전용 <strong>ARSEN AI YouTube 업로드 앱</strong>(<a class="font-semibold underline" href="https://www.youtube.com/@Arsene-ai">@Arsene-ai</a>)의 개인정보 처리 기준을 안내합니다.</p>
+
+      <div class="soft-card mt-8 space-y-7 p-6 leading-relaxed md:p-9">
+        <section aria-labelledby="account-oauth">
+          <h2 id="account-oauth" class="text-xl font-black">1. ARSEN 계정 로그인 수집 항목 및 목적</h2>
+          <p class="mt-2">ARSEN 계정은 Google 또는 카카오 OAuth 로그인을 통해 아래의 최소 정보만 수집·저장합니다. 현재 운영 환경에서는 Google·카카오 소셜 로그인만 제공하며, 이메일·비밀번호 직접 로그인은 비활성화되어 있습니다.</p>
+          <div class="privacy-table-wrap">
+            <table class="privacy-table">
+              <thead>
+                <tr>
+                  <th scope="col">구분</th>
+                  <th scope="col">요청 권한(Scope)</th>
+                  <th scope="col">실제 수집·저장 항목</th>
+                  <th scope="col">수집·저장하지 않는 항목</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="구분"><strong>Google 로그인</strong></td>
+                  <td data-label="요청 권한"><code>openid email</code></td>
+                  <td data-label="수집·저장">Google 고유 식별자(<code>sub</code>), 인증된 이메일 주소(<code>email</code>)</td>
+                  <td data-label="미수집">이름, 프로필 사진, 전화번호, Google 액세스·리프레시 토큰(인증 여부 <code>email_verified</code>는 확인만 하며 별도 저장 안 함)</td>
+                </tr>
+                <tr>
+                  <td data-label="구분"><strong>카카오 로그인</strong></td>
+                  <td data-label="요청 권한"><code>openid account_email</code></td>
+                  <td data-label="수집·저장">카카오 고유 회원번호(<code>id</code>), 인증된 카카오계정 이메일(<code>email</code>)</td>
+                  <td data-label="미수집">닉네임, 프로필 사진, 전화번호, 성별·연령대, 카카오 액세스·리프레시 토큰(이메일 유효·인증 여부는 확인만 하며 별도 저장 안 함)</td>
+                </tr>
+                <tr>
+                  <td data-label="구분"><strong>서비스 이용 기록</strong></td>
+                  <td data-label="요청 권한">자동 생성</td>
+                  <td data-label="수집·저장">내부 계정 ID, 연결된 우편함 공간 ID, 스토어 이용권 기록(상품 ID, 무료·체험 획득 구분, 획득 시각) 및 방별 적용 설정, 공간 열쇠 교체 보안 알림 기록, 세션 토큰 해시(원문 미저장), 요청 제한용 IP 해시(원문 미저장)</td>
+                  <td data-label="미수집">세션 토큰 원문, IP 주소 원문, 광고 추적 ID</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-3"><strong>이용 목적:</strong> 본인 식별 및 로그인 유지, 아르센 우편함 공간 연결 및 스토어 이용권(무료·체험) 보관·복원 연동(<code>account.arsen-ai.com</code> ↔ <code>mailbox.arsen-ai.com</code> SSO), 공간 관리 열쇠 교체 시 보안 알림 제공, 비정상 요청 차단.</p>
+        </section>
+
+        <section aria-labelledby="account-retention">
+          <h2 id="account-retention" class="text-xl font-black">2. 보관 위치, 보유 기간 및 쿠키</h2>
+          <ul class="privacy-list">
+            <li><strong>계정·로그인 수단·공간 연결·보안 알림:</strong> Cloudflare D1 데이터베이스에 저장하며, 계정 삭제 요청 시까지 보관합니다.</li>
+            <li><strong>스토어 이용권 및 방별 적용 설정:</strong> 계정 삭제 시 함께 삭제(ON DELETE CASCADE)합니다.</li>
+            <li><strong>로그인 세션 및 쿠키:</strong> 보안 쿠키(<code>__Host-arsen_home_session</code>, 우편함 연동 시 <code>__Host-arsen_mailbox_session</code> — <code>HttpOnly; Secure; SameSite=Lax</code>)를 사용하며 유효기간은 <strong>12시간(43,200초)</strong>입니다. 서버에는 토큰의 SHA-256 해시만 저장하고, 로그아웃 시 즉시 폐기하며 만료된 세션은 주기적으로 자동 삭제합니다.</li>
+            <li><strong>인증 진행 임시 데이터:</strong> OAuth 흐름(<code>account_flows</code>, 쿠키 <code>__Host-arsen_flow</code>)과 SSO 교환 임시 토큰은 1~5분 이내 만료되며 인증 완료 시 즉시 삭제합니다.</li>
+            <li><strong>비정상 요청 방지 기록:</strong> 원문 IP를 저장하지 않고 해시 값만 기록하며, 2일 경과 후 자동 삭제합니다.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="account-thirdparty">
+          <h2 id="account-thirdparty" class="text-xl font-black">3. 제3자 제공 및 국외 처리 위탁</h2>
+          <p class="mt-2">수집한 개인정보를 외부에 판매하거나 광고·마케팅 목적으로 제3자에게 제공하지 않습니다. 다만 소셜 로그인 인증과 서비스 운영을 위해 아래 사업자의 인프라를 이용하며, 이 과정에서 데이터가 국외(미국 등 글로벌 서버)에서 처리·저장될 수 있습니다.</p>
+          <ul class="privacy-list">
+            <li><strong>Cloudflare, Inc.</strong> (미국): Workers 실행 환경, D1 데이터베이스 호스팅 및 보안 처리</li>
+            <li><strong>Google LLC</strong> (미국): Google OAuth 로그인 인증 (<a class="font-semibold underline" href="https://policies.google.com/privacy">Google 개인정보처리방침</a>)</li>
+            <li><strong>주식회사 카카오</strong> (대한민국): 카카오 OAuth 로그인 인증 (<a class="font-semibold underline" href="https://www.kakao.com/policy/privacy">카카오 개인정보처리방침</a>)</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="account-rights">
+          <h2 id="account-rights" class="text-xl font-black">4. 이용자의 권리(로그아웃·연결 해제·삭제 요청)</h2>
+          <ul class="privacy-list">
+            <li><strong>로그아웃:</strong> <a class="font-semibold underline" href="https://account.arsen-ai.com/account">내 계정</a> 페이지에서 현재 기기 또는 모든 기기에서 즉시 로그아웃할 수 있습니다.</li>
+            <li><strong>소셜 연결 해제:</strong> <a class="font-semibold underline" href="https://security.google.com/settings/security/permissions">Google 계정 보안 설정</a> 또는 <a class="font-semibold underline" href="https://accounts.kakao.com/">카카오계정 연결된 서비스 관리</a>에서 ARSEN AI의 접근 권한을 직접 철회할 수 있습니다.</li>
+            <li><strong>계정 삭제·열람·정정 요청:</strong> 현재 서비스 내 셀프 계정 탈퇴 기능은 준비 중입니다. 계정 정보의 삭제·열람·정정은 <a class="font-semibold underline" href="/contact">ARSEN AI 문의 채널</a>로 요청해 주시면 본인 확인 후 지체 없이 처리합니다.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="data-use">
+          <h2 id="data-use" class="text-xl font-black">5. ARSEN AI YouTube 업로드 앱(운영자 전용)</h2>
+          <p class="mt-2">운영자 전용 YouTube 업로드 앱은 Google OAuth로 YouTube API Services의 업로드 및 읽기 권한을 받아 운영자가 직접 관리하는 <a class="font-semibold underline" href="https://www.youtube.com/@Arsene-ai">@Arsene-ai</a> 채널에 영상과 제목·설명 등의 업로드 정보를 전송하고, 채널 정보·영상 ID·처리 상태를 확인합니다.</p>
+          <p class="mt-2">업로드 앱의 인증 토큰은 운영자 기기에만 저장하며, 다른 사용자의 Google 계정 데이터를 수집하거나 API 데이터를 판매·공유하지 않습니다. YouTube에 저장된 자료에는 <a class="font-semibold underline" href="https://policies.google.com/privacy">Google 개인정보처리방침</a>이 적용되며, Google API에서 받은 정보의 사용은 제한적 사용 요건을 포함한 <a class="font-semibold underline" href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>를 준수합니다.</p>
+        </section>
+
+        <section aria-labelledby="privacy-contact">
+          <h2 id="privacy-contact" class="text-xl font-black">6. 문의 및 방침 변경 안내</h2>
+          <p class="mt-2">개인정보 관련 문의와 삭제 요청은 <a class="font-semibold underline" href="/contact">ARSEN AI 문의 채널</a>로 연락해 주세요. 방침을 변경하면 이 페이지에 새 내용과 시행일을 안내합니다.</p>
+        </section>
+      </div>
+
+      <section class="mt-8 leading-relaxed text-neutral-700" lang="en" aria-labelledby="privacy-summary">
+        <h2 id="privacy-summary" class="text-xl font-black">Privacy summary</h2>
+        <p class="mt-2"><strong>ARSEN Account (account.arsen-ai.com):</strong> When you sign in with Google (<code>openid email</code>) or Kakao (<code>openid account_email</code>), ARSEN stores only your provider identifier (Google <code>sub</code> or Kakao <code>id</code>) and verified email address in Cloudflare D1 to identify your account, link mailbox spaces, and keep your store items (free/trial). We do not request or store your name, nickname, profile photo, phone number, or OAuth access/refresh tokens. Session cookies expire after 12 hours and only hashed session tokens are stored on the server. You can sign out on <a class="font-semibold underline" href="https://account.arsen-ai.com/account">your account page</a>, revoke OAuth access in <a class="font-semibold underline" href="https://security.google.com/settings/security/permissions">Google Account settings</a> or <a class="font-semibold underline" href="https://accounts.kakao.com/">Kakao Account settings</a>, and request account deletion via <a class="font-semibold underline" href="/contact">ARSEN AI contact channels</a>.</p>
+        <p class="mt-2"><strong>ARSEN AI YouTube Uploader (operator-only):</strong> The uploader uses Google OAuth and YouTube API Services to upload videos to the operator’s own @Arsene-ai channel and check their status. Authorization tokens are stored only on the operator’s device, and the uploader does not collect other users’ Google account data or sell or share API data with third parties. The <a class="font-semibold underline" href="https://policies.google.com/privacy">Google Privacy Policy</a> applies to data stored by YouTube.</p>
+        <p class="mt-2">Our use of information received from Google APIs and any transfer of that information to another app comply with the <a class="font-semibold underline" href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="border-t border-neutral-200 bg-white py-7">
+    <nav class="mx-auto flex max-w-3xl flex-wrap gap-x-6 gap-y-2 px-5 text-sm font-semibold text-neutral-600" aria-label="사이트 정보">
+      <a class="underline" href="/">홈</a>
+      <a class="underline" href="/terms">서비스 약관</a>
+      <a class="underline" href="/contact">문의</a>
+    </nav>
+  </footer>
+</body>
+</html>

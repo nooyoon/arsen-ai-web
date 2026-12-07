@@ -1,0 +1,15 @@
+/* ARSEN AI homepage palette and mark, shared by the two guide pages. */
+:root{--bg:#efeee9;--surface:#fbfaf6;--ink:#0f172a;--muted:#536071;--line:#d9d6ce;--accent:#28517e;--light:#e4ecf5;--soft:#eeeae1;--ok:#096646;--part:#835412;--bad:#965044;color-scheme:light}
+:root[data-theme=dark]{--bg:#101826;--surface:#192435;--ink:#eff3f9;--muted:#bdc8d9;--line:#3e4d61;--accent:#bad8fa;--light:#243951;--soft:#2b3543;--ok:#9ae2b8;--part:#f3c985;--bad:#f0ac98;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.guide-header{border-bottom:1px solid var(--line);background:var(--surface)}
+.guide-header .wrap,.guide-header nav,.site-logo{display:flex;align-items:center;gap:10px}
+.guide-header .wrap{min-height:64px;justify-content:space-between;flex-wrap:wrap}
+.guide-header nav{gap:18px}
+.guide-header nav a{display:grid;align-items:center;min-height:44px;color:var(--muted);font-weight:650;text-decoration:none}
+.guide-header nav [aria-current]{color:var(--accent);text-decoration:underline;text-underline-offset:6px}
+.site-logo{min-height:44px;color:var(--ink);font-weight:900;text-decoration:none;white-space:nowrap}
+.site-logo span{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#355f92,#0f8f62);color:white;font-size:.72rem}
+#theme{background:transparent;border:0;min-height:44px;font-size:13px;color:var(--ink)}
+.setup-link{display:block;width:fit-content;margin-top:12px;font-weight:750}
+@media(max-width:700px){.guide-header .wrap{column-gap:8px;row-gap:0}.guide-header nav{order:1;flex-basis:100%;gap:24px;border-top:1px solid var(--line)}}

@@ -26,11 +26,27 @@ const formPages = ["consulting.html", "paid-class.html", "store.html", "yoonbot.
 const sharedHeaderPages = ["index.html", "education.html", "paid-class.html", "free-class.html", "store.html", "consulting.html", "links.html"];
 const sharedHeaderRoutes = ["/plaza", "/contest/", "/together"];
 
-// Sections that production serves from the same Pages deploy but that are owned
-// and refreshed outside this repository (contest daily refresh, plaza, mailbox,
-// prompts). Each one was confirmed present in the production deploy tree
-// 03566e8e; any other unresolved local link still fails the existence check.
-const deployedOutsideRepo = new Set(["/plaza", "/contest/", "/together", "/mailbox/self-host/", "/prompts/"]);
+// Production sections imported byte-for-byte from deploy tree 03566e8e
+// (plaza, contest, together, mailbox self-host guide, prompts, plus the
+// playbook, ai-assistants, privacy and terms pages they link to).
+const productionSectionPages = [
+  "plaza.html",
+  "plaza/w/first.html",
+  "together.html",
+  "contest/",
+  "mailbox/self-host/",
+  "mailbox/self-host/pc/",
+  "mailbox/self-host/phone/",
+  "prompts/",
+  "prompts/archive/",
+  "prompts/archive/one-cell/",
+  "playbook/",
+  "ai-assistants/",
+  "ai-assistants/setup/",
+  "privacy.html",
+  "terms.html",
+];
+const renderedPages = [...publicPages, ...productionSectionPages];
 
 const yoonbotReleaseEndpoint = "https://apply.arsen-ai.com/api/yoonbot/release";
 const consultationEndpoint = "https://apply.arsen-ai.com/api/consultations";
@@ -131,7 +147,6 @@ function assertLocalLinksExist(hrefs, pagePath) {
     if (!href || href.startsWith("#") || /^(mailto:|tel:)/.test(href)) continue;
     const target = new URL(href, `http://127.0.0.1:4173/${pagePath}`);
     if (target.origin !== "http://127.0.0.1:4173") continue;
-    if (deployedOutsideRepo.has(target.pathname)) continue;
     const relativePath = decodeURIComponent(target.pathname).replace(/^\//, "") || "index.html";
     expect(path.resolve(rootDir, relativePath).startsWith(rootDir)).toBeTruthy();
     // Cloudflare Pages serves /name from name.html and /dir/ from dir/index.html.
@@ -146,7 +161,7 @@ function assertLocalLinksExist(hrefs, pagePath) {
 }
 
 test.describe("public page rendering", () => {
-  for (const pagePath of publicPages) {
+  for (const pagePath of renderedPages) {
     test(`${pagePath} renders without local asset failures or horizontal overflow`, async ({ page }) => {
       const pageErrors = [];
       const failedAssets = [];
@@ -171,7 +186,7 @@ test.describe("public page rendering", () => {
 });
 
 test("public navigation does not expose the draft AI card gallery", async ({ page }) => {
-  for (const pagePath of publicPages) {
+  for (const pagePath of renderedPages) {
     await page.goto(`/${pagePath}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator('a[href="student-ai-cards.html"]')).toHaveCount(0);
   }
@@ -332,7 +347,7 @@ test("personal-information forms show explicit consent and privacy policy before
     await expect(form.locator('input[name="consent_marketing"]')).toHaveCount(0);
   }
   // No public page may collect name/phone outside a consented consultation form.
-  for (const pagePath of publicPages) {
+  for (const pagePath of renderedPages) {
     await page.goto(`/${pagePath}`, { waitUntil: "domcontentloaded" });
     const unguarded = await page
       .locator('input[name="name"], input[name="phone"], input[name="email"], input[name="contact"]')
