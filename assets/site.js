@@ -11,7 +11,8 @@
       mobileMenu.classList.toggle("hidden");
       document.body.classList.toggle("menu-open", !isOpen);
       menuBtn.setAttribute("aria-expanded", String(!isOpen));
-      menuBtn.setAttribute("aria-label", isOpen ? "메뉴 열기" : "메뉴 닫기");
+      const menuName = menuBtn.dataset.menuName || "메뉴";
+      menuBtn.setAttribute("aria-label", menuName + (isOpen ? " 열기" : " 닫기"));
     });
 
     mobileMenu.querySelectorAll("a").forEach((link) => {
@@ -19,7 +20,7 @@
         mobileMenu.classList.add("hidden");
         document.body.classList.remove("menu-open");
         menuBtn.setAttribute("aria-expanded", "false");
-        menuBtn.setAttribute("aria-label", "메뉴 열기");
+        menuBtn.setAttribute("aria-label", (menuBtn.dataset.menuName || "메뉴") + " 열기");
       });
     });
   }
@@ -31,92 +32,6 @@
       link.setAttribute("aria-current", "page");
     }
   });
-
-  const cohortFields = document.querySelectorAll("[data-cohort-field], [data-cohort-apply], [data-cohort-link]");
-  if (cohortFields.length) {
-    const isLocalPreview = ["127.0.0.1", "localhost"].includes(window.location.hostname);
-    const memberSystemUrl = isLocalPreview ? "http://127.0.0.1:8124" : "https://apply.arsen-ai.com";
-    const applicationUrl = `${memberSystemUrl}/frontend/join-full.html`;
-    const setField = (name, value) => {
-      document.querySelectorAll(`[data-cohort-field="${name}"]`).forEach((element) => {
-        element.textContent = value;
-      });
-    };
-    const setApplications = (label, href = "") => {
-      document.querySelectorAll("[data-cohort-apply], [data-cohort-link]").forEach((link) => {
-        if (link.hasAttribute("data-cohort-apply")) link.textContent = label;
-        link.dataset.cohortState = href ? "ready" : "unavailable";
-        if (href) {
-          link.href = href;
-          link.removeAttribute("aria-disabled");
-          link.style.pointerEvents = "";
-          link.style.opacity = "";
-        } else {
-          link.removeAttribute("href");
-          link.setAttribute("aria-disabled", "true");
-          link.style.pointerEvents = "none";
-          link.style.opacity = "0.58";
-        }
-      });
-    };
-    const priceText = (value) => `${Number(value || 0).toLocaleString("ko-KR")}원`;
-    const dateText = (value) => {
-      if (!value) return "";
-      const date = new Date(value);
-      return Number.isNaN(date.getTime())
-        ? String(value)
-        : date.toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
-    };
-    const showWaiting = () => {
-      setApplications("대기 신청", applicationUrl);
-      setField("heading", "다음 기수를 준비하고 있습니다.");
-      setField("chip", "초급 · 다음 기수 준비 중");
-      setField("summary", "일정이 공개되기 전에는 대기 신청으로 접수되며, 확정 기수로 표시되지 않습니다.");
-      setField("capacity-price", "일정 · 장소 · 정원 · 가격 준비 중");
-      setField("price", "모집 준비 중");
-    };
-    const showUnavailable = () => {
-      setApplications("모집 확인 중");
-      setField("heading", "모집 정보를 확인하지 못했습니다.");
-      setField("chip", "모집 상태 확인 필요");
-      setField("summary", "오래된 기수로 잘못 접수되지 않도록 신청을 잠시 중지했습니다. 잠시 후 다시 확인해 주세요.");
-      setField("capacity-price", "모집 정보를 불러오지 못했습니다.");
-      setField("price", "확인 중");
-    };
-
-    fetch(`${memberSystemUrl}/cohorts`, { headers: { Accept: "application/json" } })
-      .then((response) => {
-        if (!response.ok) throw new Error("cohort lookup failed");
-        return response.json();
-      })
-      .then((payload) => {
-        const cohorts = Array.isArray(payload?.data) ? payload.data : [];
-        const cohort = cohorts.find((row) => row?.status === "recruiting") || cohorts[0];
-        if (!cohort) {
-          showWaiting();
-          return;
-        }
-        const number = Number(cohort.cohort_number || 0);
-        const label = number > 0 ? `${number}기` : "현재 기수";
-        const isFull = cohort.status === "full" || Number(cohort.remaining_capacity || 0) <= 0;
-        const query = new URLSearchParams({ cohort: String(cohort.id) });
-        if (isFull) query.set("waitlist", "1");
-        setApplications(`${label} ${isFull ? "대기 신청" : "신청하기"}`, `${applicationUrl}?${query}`);
-        setField("heading", `${label} 초급 4주반${isFull ? "은 대기 접수 중입니다." : "을 모집합니다."}`);
-        setField("chip", `초급 · ${label} ${isFull ? "대기" : "모집"}`);
-        const dates = [dateText(cohort.starts_on), dateText(cohort.ends_on)].filter(Boolean).join(" - ");
-        const details = [
-          `정원 ${Number(cohort.capacity_max || 0).toLocaleString("ko-KR")}명`,
-          priceText(cohort.price_krw),
-          cohort.location,
-          dates,
-        ].filter(Boolean);
-        setField("summary", cohort.summary || (isFull ? "현재 정원이 마감되어 대기 신청으로 접수됩니다." : "공개된 일정과 장소를 확인한 뒤 신청해 주세요."));
-        setField("capacity-price", details.join(" · "));
-        setField("price", priceText(cohort.price_krw));
-      })
-      .catch(showUnavailable);
-  }
 
   if (!prefersReduced && "IntersectionObserver" in window) {
     const revealObserver = new IntersectionObserver(
@@ -206,8 +121,46 @@
     if (target) target.classList.add("hidden");
   };
 
+  const COURSE_OPTIONS = {
+    oneday: { source: "course_oneday_202612", label: "주말 원데이", product: "주말 원데이 · 1인 50만 원 · 10:00~18:00 · 영등포시장역", dates: ["12/19(토)", "12/20(일)"] },
+    membership: { source: "course_thursday_202612", label: "목요일 멤버십", product: "목요일 멤버십 · 30만 원 · 4회 · 매봉역", dates: null, needsPrior: true },
+  };
+
+  document.querySelectorAll("[data-course-apply]").forEach((form) => {
+    const dates = form.querySelector("[data-course-dates]");
+    const note = form.querySelector("[data-membership-note]");
+    const sync = () => {
+      const picked = form.querySelector("input[name='course']:checked");
+      const oneday = picked && picked.value === "oneday";
+      const membership = picked && picked.value === "membership";
+      if (dates) {
+        dates.classList.toggle("hidden", !oneday);
+        dates.disabled = !oneday;
+      }
+      if (note) note.classList.toggle("hidden", !membership);
+      form.querySelectorAll("[data-membership-only]").forEach((box) => {
+        box.classList.toggle("hidden", !membership);
+        box.querySelectorAll("input, textarea").forEach((field) => { field.disabled = !membership; });
+      });
+    };
+    form.querySelectorAll("input[name='course']").forEach((input) => input.addEventListener("change", sync));
+    form.addEventListener("reset", () => window.setTimeout(sync, 0));
+    document.querySelectorAll("[data-course-pick]").forEach((link) => {
+      link.addEventListener("click", () => {
+        const input = form.querySelector(`input[name='course'][value='${link.dataset.coursePick}']`);
+        if (input) input.checked = true;
+        sync();
+      });
+    });
+    sync();
+  });
+
   const formPayload = (form) => {
     const payload = Object.fromEntries(new FormData(form).entries());
+    if (payload.product_interest === "AI 자동화 실습 강의" ||
+        ["AI 자동화 제작 4주반 수요", "사이드 프로젝트 구현반 대기"].includes(payload.topic)) {
+      throw new Error("강의 문의는 카카오톡 1:1 안내를 이용해 주세요.");
+    }
     if (form.dataset.source) payload.source = form.dataset.source;
     if (form.dataset.topic) payload.topic = form.dataset.topic;
     if (form.dataset.productInterest) payload.product_interest = form.dataset.productInterest;
@@ -227,6 +180,35 @@
         payload.phone = contact;
         payload.contact_type = "phone";
       }
+    }
+    if (form.hasAttribute("data-course-apply")) {
+      const course = COURSE_OPTIONS[payload.course];
+      if (!course) throw new Error("과정을 선택해주세요.");
+      const date = course.dates ? String(payload.course_date || "") : "";
+      if (course.dates && !course.dates.includes(date)) throw new Error("원데이 날짜를 선택해주세요.");
+      const want = String(payload.course_want || "").trim();
+      const assets = String(payload.course_assets || "").trim();
+      const prior = course.needsPrior ? String(payload.course_prior || "").trim() : "";
+      if (course.needsPrior && !prior) throw new Error("멤버십은 수강 경험자 전용입니다. 이전에 참여한 강의·회차를 적어주세요.");
+      if (!want) throw new Error("만들고 싶은 것을 적어주세요.");
+      if (!assets) throw new Error("가지고 계신 자료·도구를 적어주세요. 없으면 '없음'이라고 적어주세요.");
+      if (!String(payload.name || "").trim()) throw new Error("이름을 입력해주세요.");
+      if (String(payload.phone || "").replace(/[^\d]/g, "").length < 9) throw new Error("연락 가능한 전화번호를 입력해주세요.");
+      payload.source = course.source;
+      payload.topic = date ? `${course.label} · ${date}` : course.label;
+      payload.product_interest = course.product;
+      payload.message = [
+        `[강의 신청] ${course.product}`,
+        date ? `희망 날짜: ${date}` : "시작일: 신청 확인 후 개별 안내",
+        prior ? `이전 참여: ${prior.slice(0, 200)}` : "",
+        `만들고 싶은 것: ${want.slice(0, 800)}`,
+        `가지고 있는 자료·도구: ${assets.slice(0, 800)}`,
+      ].filter(Boolean).join("\n");
+      delete payload.course;
+      delete payload.course_prior;
+      delete payload.course_date;
+      delete payload.course_want;
+      delete payload.course_assets;
     }
     payload.page_url = window.location.href;
     payload.referrer = document.referrer || "";
@@ -267,7 +249,7 @@
         if (!response.ok || data.ok === false) {
           throw new Error(data.detail || data.message || "상담 접수에 실패했습니다.");
         }
-        showFormMessage(form, "[data-success]", data.message || "상담 신청이 접수되었습니다. 확인 후 연락드리겠습니다.");
+        showFormMessage(form, "[data-success]", form.dataset.successMessage || data.message || "상담 신청이 접수되었습니다. 확인 후 연락드리겠습니다.");
         form.reset();
       } catch (error) {
         showFormMessage(form, "[data-error]", error.message || "상담 접수 중 오류가 발생했습니다.");
