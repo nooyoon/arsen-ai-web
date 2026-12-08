@@ -1,0 +1,13 @@
+.public-bar .public-logout{gap:6px}
+.public-logout .logout-name{font-weight:500;color:var(--text-secondary);max-width:10em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:860px){.public-logout .logout-name{display:none}}
+.logout-dialog{box-sizing:border-box;width:min(400px,calc(100% - 32px));padding:24px;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:14px;box-shadow:var(--shadow-modal);font:500 15px/1.5 var(--font-sans)}
+.logout-dialog::backdrop{background:var(--scrim)}
+.logout-dialog h2{margin:0 0 8px;font:700 19px/1.4 var(--font-sans)}
+.logout-dialog p{margin:0 0 20px;color:var(--text-secondary)}
+.logout-actions{display:flex;justify-content:flex-end;gap:8px}
+.logout-actions button{min-height:44px;min-width:88px;padding:0 16px;font:600 15px/1 var(--font-sans);border-radius:var(--radius-control);cursor:pointer}
+.logout-cancel{background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-strong)}
+.logout-confirm{background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent)}
+.logout-actions button:hover{filter:brightness(.95)}
+.logout-actions button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
