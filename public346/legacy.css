@@ -1,0 +1,96 @@
+/* 구 사이트(강의·스토어·사례·모임·채널·상담·약관 등)에 346 공통 상단과 밝음·어두움 테마를 입힌다.
+   기존 고유 메뉴·링크·내용은 그대로 두고 색과 위치만 맞춘다. */
+.legacy-top {display:flex;align-items:center;gap:16px;min-height:59px;padding:0 16px;font:600 14px/1.35 sans-serif}
+.legacy-top .nav-links {display:flex;gap:12px;margin-left:auto}
+
+/* 공통 토큰과 구 사이트 변수가 같은 이름을 쓰는 곳은 구 값으로 되돌린다. */
+body.surface-legacy {
+  --space-1:8px;--space-2:16px;--space-3:24px;--space-4:32px;--space-5:40px;--space-6:48px;--space-8:64px;--space-10:80px;--space-12:96px;
+  --text-sm:.875rem;--radius-sm:6px;--radius-md:6px;--radius-lg:8px;
+  /* 구 사이트 색 변수 → 공통 색 */
+  --color-bg:var(--bg-canvas);--color-panel:var(--bg-surface);--color-surface:var(--bg-canvas);--color-border:var(--border-subtle);
+  --color-text:var(--text-primary);--color-muted:var(--text-secondary);--color-subtle:var(--text-secondary);--color-ink:var(--text-primary);
+  /* 블로그 자동화 페이지 변수 */
+  --bg:var(--bg-canvas);--surface:var(--bg-canvas);--surface-2:var(--bg-surface);--surface-3:var(--bg-subtle);--line:var(--border-subtle);
+  --ink:var(--text-primary);--muted:var(--text-secondary);--subtle:var(--text-secondary);--accent:var(--status-ok);--accent-2:var(--accent-hover);
+  --ok:var(--status-ok);--warn:var(--status-warn);--accent-3:#974a2a;
+  background:var(--bg-canvas);color:var(--text-primary);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+}
+
+/* 옛 서비스 메뉴(강의/교육·스토어 등)는 2026-12-08부터 공통 상단의 '서비스' 펼침 메뉴로 옮겼다(별도 고정 막대 없음).
+   소식·함께하기 줄(.public-social)은 홈과 같이 고정하지 않고 본문과 함께 스크롤된다. */
+body.surface-legacy > header.nav-blur {position:static}
+.service-menu {position:relative}
+.service-menu > summary {display:inline-flex;align-items:center;gap:4px;min-height:44px;list-style:none;cursor:pointer;white-space:nowrap}
+.service-menu > summary::-webkit-details-marker {display:none}
+.service-menu > summary::after {content:"";width:6px;height:6px;margin:0 2px 3px 4px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
+.service-menu[open] > summary::after {margin-bottom:-3px;transform:rotate(-135deg)}
+.service-menu-list {position:absolute;top:calc(100% + 6px);right:0;z-index:120;display:grid;min-width:184px;padding:6px;background:var(--bg-surface);border:1px solid var(--border-strong);border-radius:10px;box-shadow:var(--shadow-popover)}
+.public-nav .service-menu-list a,.drawer-nav .service-menu-list a {justify-content:flex-start;padding:0 12px;border-radius:6px;white-space:nowrap}
+.service-menu-list a:hover {background:var(--accent-soft);text-decoration:none}
+.service-menu-list a[aria-current="page"] {color:var(--accent);font-weight:700}
+.service-menu-list .service-cta {margin-top:4px;border-top:1px solid var(--border-subtle);border-radius:0 0 6px 6px;color:var(--accent);font-weight:700}
+.drawer-nav .service-menu {flex-basis:100%}
+.drawer-nav .service-menu > summary {font-weight:700}
+.drawer-nav .service-menu-list {position:static;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;padding:4px 0 0;border:0;border-top:1px solid var(--border-subtle);border-radius:0;box-shadow:none;background:transparent}
+.drawer-nav .service-menu-list .service-cta {border-top:0;border-radius:6px}
+
+/* 밝은 바탕을 전제로 쓴 Tailwind 색을 공통 색으로 */
+.surface-legacy .bg-white {background-color:var(--bg-surface)}
+.surface-legacy .bg-neutral-50 {background-color:var(--bg-subtle)}
+.surface-legacy .border-neutral-200,.surface-legacy [class*="border-neutral-200"] {border-color:var(--border-subtle)}
+.surface-legacy .text-neutral-900 {color:var(--text-primary)}
+.surface-legacy .text-neutral-700,.surface-legacy .text-neutral-600,.surface-legacy .text-neutral-500 {color:var(--text-secondary)}
+.surface-legacy .text-neutral-400 {color:var(--text-secondary)}
+.surface-legacy .bg-red-50 {background-color:var(--status-danger-soft)}
+.surface-legacy .text-red-700 {color:var(--status-danger)}
+.surface-legacy .bg-emerald-50 {background-color:var(--status-ok-soft)}
+.surface-legacy .text-emerald-700 {color:var(--status-ok)}
+.surface-legacy .nav-blur {background:var(--bg-surface)}
+.surface-legacy .nav-link[aria-current="page"] {color:var(--text-primary)}
+.surface-legacy .site-logo {color:var(--text-primary)}
+
+/* 하드코딩된 색(버튼·칩·카드)을 공통 색으로 */
+.surface-legacy .btn-light {background:#fbfaf6;color:#111827}
+.surface-legacy .btn-outline,.surface-legacy .operate-pill {color:var(--text-primary);background:var(--bg-surface);border-color:var(--border-subtle)}
+.surface-legacy .operate-summary,.surface-legacy .operate-strip .section-label {color:var(--text-secondary)}
+.surface-legacy .btn-dark,.surface-legacy .nav-pill {background:var(--text-primary);color:var(--bg-canvas);border-color:var(--text-primary)}
+.surface-legacy .chip {background:var(--accent-soft);color:var(--accent)}
+.surface-legacy .card-lift:hover {border-color:var(--border-strong)}
+.surface-legacy .site-logo-mark {color:#fff}
+.surface-legacy .hig-input {background:var(--bg-surface);color:var(--text-primary);border-color:var(--border-strong)}
+
+/* 블로그 자동화 화면의 하드코딩 흰 바탕을 어두운 테마에서만 공통 색으로 */
+html[data-theme="dark"] .surface-legacy :is(.hero-preview,.preview-stat,.account-section,.status-card,.program-card,.security-card,.beginner-section,.setup-section,.setup-steps,.screen-card,.screen-panel,.feedback-copy,.feedback-form,.fake-check,.tier-card.featured) {background:var(--bg-surface)}
+html[data-theme="dark"] .surface-legacy :is(.preview-topbar,.preview-side,.preview-note,.field-preview div,.license-box,.form-line,.preview-row:first-child,.screen-shot,.badge-muted,.mini-pill) {background:var(--bg-subtle)}
+html[data-theme="dark"] .surface-legacy :is(.preview-menu span.active,.program-icon,.setup-step b) {background:var(--accent-soft)}
+html[data-theme="dark"] .surface-legacy .hero {background:var(--bg-canvas)}
+html[data-theme="dark"] .surface-legacy footer {background:var(--bg-surface)}
+body.surface-legacy > nav .nav-links a,body.surface-legacy .mobile-menu-inner {color:var(--text-secondary)}
+body.surface-legacy > nav .nav-links a[aria-current="page"] {color:var(--text-primary)}
+body.surface-legacy .menu-btn {border-color:var(--border-strong);color:var(--text-primary)}
+html[data-theme="dark"] .surface-legacy :is(.btn-primary,.btn-dl) {background:var(--text-primary);color:var(--bg-canvas)}
+
+/* 현황판: 자체 색 변수를 공통 색으로(본문·표는 그대로) */
+body.surface-legacy.status-page {--panel:var(--bg-surface);--panel-2:var(--bg-subtle);--text:var(--text-primary);--ok:var(--status-ok);--warn:var(--status-warn);--accent:var(--accent-hover)}
+:root[data-theme="light"] {color-scheme:light}
+body.surface-legacy.status-page > header.public-bar {display:block;margin:0;gap:0}
+
+/* 구 사이트 폰 상단: 공통 막대에 로고·메뉴가 있으므로 기존 로고는 숨기고, 기존 메뉴 단추는 실제 글자 '서비스 메뉴'로 구분한다. */
+@media(max-width:860px){
+  body.surface-legacy > nav .site-logo {display:none}
+  body.surface-legacy > nav > div:first-child {justify-content:flex-start}
+}
+
+/* 2026-12-08 명암비(WCAG 본문 4.5:1·큰 글씨 3:1) 보정. 구 변수 --color-subtle·--subtle은 위에서 '메타 전용' 회색(--text-muted, 3.6:1) 대신
+   보조 본문색으로 바꿨다(섹션 라벨 등이 흰 바탕에서 흐려지던 원인). 아래는 페이지 고유 하드코딩 색만 다룬다. */
+html[data-theme="dark"] body.surface-legacy {--accent-3:#e39b7e}
+.surface-legacy .btn-purple {background:#974a2a;color:#fff}
+/* 늘 검은 띠(bg-neutral-950) 위 섹션 라벨은 테마와 관계없이 밝은 글씨 */
+.surface-legacy .bg-neutral-950 .section-label {color:rgba(255,255,255,.72)}
+html[data-theme="dark"] .surface-legacy #faq {background:var(--bg-subtle)!important}
+/* 모임(links): 브랜드색 글씨가 어두운 바탕·흰 카드에서 안 보이던 곳(분류 이름, 카드 화살표) */
+html[data-theme="dark"] .surface-legacy #linkGroups p.text-2xl {color:var(--text-primary)!important}
+html:not([data-theme="dark"]) .surface-legacy #linkGroups .platform-card > span.text-2xl {color:var(--text-secondary)!important} /* 어두운 테마의 브랜드색 화살표는 운영 그대로 */
+/* 수강생 AI 카드: 회색 태그 글씨 */
+html[data-theme="dark"] .surface-legacy .student-tag {color:var(--text-secondary);border-color:var(--border-strong)}

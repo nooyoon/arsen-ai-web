@@ -1,0 +1,6 @@
+main.nf {max-width:640px;margin:0 auto;padding:clamp(40px,10vw,96px) 20px;font:500 16px/1.7 var(--font-sans)}
+main.nf h1 {font-family:"Gowun Batang",serif;font-size:clamp(28px,6vw,40px);line-height:1.25;margin:0 0 12px}
+main.nf p {color:var(--text-secondary);margin:0 0 20px}
+main.nf nav {display:flex;flex-wrap:wrap;gap:10px}
+main.nf a {display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--border-strong);border-radius:8px;color:var(--text-primary);text-decoration:none;font-weight:600;background:var(--bg-surface)}
+main.nf a:focus-visible {outline:3px solid var(--accent);outline-offset:2px}

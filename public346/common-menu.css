@@ -1,0 +1,41 @@
+/* 프롬프트 자료실·플레이북·자료 아카이브·AI 비서 안내 상단 아래의 공통 이동 줄(각 화면의 자체 메뉴는 그대로 둔다). */
+.common-menu {display:flex;flex-wrap:wrap;gap:0 16px;max-width:1160px;margin:0 auto;padding:2px 18px;font:600 .86rem/1.4 Pretendard,system-ui,sans-serif}
+.common-menu a {display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:4px}
+.common-menu a:focus-visible {outline:3px solid currentColor;outline-offset:2px}
+/* AI 비서 안내 두 화면: 공통 이동 링크를 상단 메뉴 안에 합쳐 사이트 메뉴·소식 줄 외 추가 띠를 만들지 않는다. */
+.public-nav .common-menu,.drawer-nav .common-menu {max-width:none;margin:0;padding:0;font:inherit;gap:10px}
+.public-nav .common-menu a,.drawer-nav .common-menu a {text-decoration:none}
+/* 861~1100px: 공통 링크가 합쳐진 상단 메뉴가 한 줄에 들어가도록 간격만 줄인다(서랍 전환은 860px 이하). */
+@media (min-width:861px) and (max-width:1100px) {
+  .public-nav:has(.common-menu) {gap:8px}
+  .public-nav:has(.common-menu) nav {gap:2px}
+  .public-nav:has(.common-menu) nav a,.public-nav:has(.common-menu) button {padding-inline:4px;font-size:13px;white-space:nowrap}
+}
+
+/* 플레이북·프롬프트 자료실·자료 아카이브: 공통 이동 링크를 자체 상단 안에 넣고(별도 줄 없음), 1100px 이하는 '메뉴' 서랍으로 접는다(자체 상단은 항목이 많아 861~1100에서 한 줄에 안 들어감). */
+header .common-inline {max-width:none;margin:0;padding:0;font:inherit;font-size:.95em;gap:0 .75em;flex-wrap:nowrap}
+header:has(.common-inline) {column-gap:.75em}
+header:has(.common-inline) nav.common-own {gap:0 .75em}
+/* 자료 아카이브 상단: 로고(ARSEN)가 홈 링크라 줄 안의 '홈'은 숨긴다(서랍에는 남김). 항목이 많아 간격도 조금 줄인다. */
+header:has(.common-inline) > nav.common-own:not(.nav) > a[href="https://arsen-ai.com/"] {display:none}
+header:has(.common-inline):has(> nav.common-own:not(.nav)) {column-gap:.6em}
+header:has(.common-inline):has(> nav.common-own:not(.nav)) :is(nav.common-own,.common-inline) {gap:0 .6em}
+header .common-inline a {text-decoration:none;white-space:nowrap}
+header:has(.common-drawer) {position:relative}
+.common-drawer {display:none;order:99}
+.common-drawer > summary {display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line,var(--rule,currentColor));border-radius:8px;font-weight:700;cursor:pointer;list-style:none;white-space:nowrap}
+.common-drawer > summary::-webkit-details-marker {display:none}
+.common-drawer > summary:focus-visible,.common-drawer-panel a:focus-visible {outline:3px solid currentColor;outline-offset:2px}
+.common-drawer-panel {position:absolute;right:clamp(12px,4vw,24px);top:calc(100% + 4px);z-index:30;display:grid;gap:6px;width:min(280px,calc(100vw - 32px));box-sizing:border-box;padding:10px 14px;background:var(--paper,var(--bg,Canvas));color:var(--ink,CanvasText);border:1px solid var(--line,var(--rule,currentColor));border-radius:10px;box-shadow:0 10px 30px rgb(0 0 0 / .22)}
+.common-drawer-panel nav {display:grid;gap:0;margin:0;flex-basis:auto}
+.common-drawer-panel nav + nav {border-top:1px solid var(--line,var(--rule,currentColor));padding-top:6px}
+.common-drawer-panel a {display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:4px;font-size:15px;font-weight:600}
+@media (max-width:1100px) {
+  header .common-inline,header .common-own {display:none !important}
+  .common-drawer {display:block}
+  header:has(.common-drawer) .public-theme {margin-left:auto}
+}
+/* 플레이북 .bar a:first-child(굵게·자간)·a:last-child(오른쪽 밀기)가 공통 링크에 번지지 않게 한다. */
+.common-menu.common-inline > a,.common-drawer > .common-drawer-panel a {margin:0;letter-spacing:normal;font-weight:600}
+.common-drawer > .common-drawer-panel a:not([aria-current]) {text-decoration:underline}
+.common-menu.common-inline > a {font-weight:500}

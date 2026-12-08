@@ -8,9 +8,10 @@
   <meta name="description" content="아르센이 만든 AI 도구와 교육 영상, 공개 오픈소스, 모임 안내를 한곳에서 봅니다.">
   <title>ARSEN AI · 만든 것들</title>
   <link rel="stylesheet" href="assets/home324/hero.css">
-  <link rel="stylesheet" href="assets/home324/showcase.css">
+  <link rel="stylesheet" href="assets/home324/showcase.css?v=750">
   <script src="assets/home324/arrival.js" defer></script>
-<link rel="stylesheet" href="/public346/public.css?v=636a"><script type="module" src="/public346/public.js?v=636a" data-screen="home"></script><style>.plaza-home-links{display:flex;align-items:center;gap:0 1.25rem;flex-wrap:wrap}.plaza-home-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-underline-offset:.2em}.login-note{margin-left:.4em;font-size:12px;font-weight:400;color:var(--text-secondary);white-space:nowrap}</style>
+  <script src="assets/home324/works-tabs.js" defer></script>
+<link rel="stylesheet" href="/public346/public.css?v=750"><script type="module" src="/public346/public.js?v=636a" data-screen="home"></script><style>.plaza-home-links{display:flex;align-items:center;gap:0 1.25rem;flex-wrap:wrap}.plaza-home-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-underline-offset:.2em}.login-note{margin-left:.4em;font-size:12px;font-weight:400;color:var(--text-secondary);white-space:nowrap}</style>
 </head>
 <body>
   <a class="skip" href="#works">본문으로 건너뛰기</a>
@@ -23,7 +24,7 @@
       <a href="#links">링크 모음</a>
       <a class="join-link" href="/together">함께하기</a>
       <a class="archive-link" href="https://archive.arsen-ai.com/" rel="nofollow" referrerpolicy="no-referrer">아카이브<small class="login-note">로그인 후 보기</small></a>
-      <a class="login-link" href="https://account.arsen-ai.com/account" referrerpolicy="no-referrer">로그인</a>
+      <a class="login-link" href="https://account.arsen-ai.com/account?from=home" referrerpolicy="no-referrer">로그인</a>
     </div>
   </div></nav>
   <header class="revised-hero">
@@ -58,7 +59,15 @@
           <h2 id="works-title">만든 것들</h2>
           <p>직접 만든 도구와 작업물입니다. 지금 열 수 있는 자료와 공개를 준비하는 작업을 함께 소개합니다.</p>
         </header>
-        <ol class="work-list" role="list">
+        <div class="work-tabs" role="tablist" aria-label="만든 것들 분류" hidden>
+          <button type="button" role="tab" id="tab-assist" aria-controls="works-assist" aria-selected="true">AI 비서·커뮤니티<span class="work-tab-count" aria-label="4개">4</span></button>
+          <button type="button" role="tab" id="tab-tools" aria-controls="works-tools" aria-selected="false" tabindex="-1">업무 도구<span class="work-tab-count" aria-label="6개">6</span></button>
+          <button type="button" role="tab" id="tab-free" aria-controls="works-free" aria-selected="false" tabindex="-1">무료 자료<span class="work-tab-count" aria-label="3개">3</span></button>
+          <button type="button" role="tab" id="tab-learn" aria-controls="works-learn" aria-selected="false" tabindex="-1">강의·영상<span class="work-tab-count" aria-label="2개">2</span></button>
+        </div>
+        <div class="work-panel" id="works-assist" role="tabpanel" aria-labelledby="tab-assist">
+          <p class="work-panel-title">AI 비서·커뮤니티</p>
+          <ol class="work-list" role="list">
         <li id="work-mailbox" class="work">
           <div class="work-copy">
             <p class="work-status">공개 현황판 · 앱은 초대 필요 · 오픈소스</p>
@@ -90,25 +99,55 @@
             <figcaption>AI 비서 활용 비교표의 공개 화면</figcaption>
           </figure>
         </li>
-        <li id="work-quota" class="work work--no-image">
+        <li id="work-invites" class="work work--no-image">
           <div class="work-copy">
-            <p class="work-status">공개 오픈소스 · macOS</p>
-            <h3>ARSEN AI Quota</h3>
-            <p>Codex, Claude Code, Antigravity의 남은 사용 한도를 Mac 메뉴 막대에서 확인합니다.</p>
+            <p class="work-status">공개 웹 · 가입 없이 열람</p>
+            <h3>AI 비서 초대장 허브</h3>
+            <p>AI 비서 26종의 시작 방법을 둘러보고, 커뮤니티에서 나눈 초대장 안내를 확인합니다. 초대 링크의 유효성은 보장하지 않습니다.</p>
             <div class="work-actions">
-              <a class="text-link" href="https://github.com/tti9494/arsen-ai-quota/releases/tag/v1.3.0">v1.3.0 릴리스</a>
-              <a class="text-link" href="https://github.com/tti9494/arsen-ai-quota">소스 코드</a>
+              <a class="text-link" href="https://invites.arsen-ai.com/">초대장 허브 열기</a>
             </div>
           </div>
         </li>
+        <li id="work-plaza" class="work work--no-image">
+          <div class="work-copy">
+            <p class="work-status">작품 열람 공개 · 올리기는 준비 중</p>
+            <h3>결과물 광장</h3>
+            <p>수강생과 우리방 멤버가 만든 영상·이미지·문서·웹앱 결과물을 분류별로 둘러봅니다. 좋아요와 직접 올리기는 아직 열지 않았습니다.</p>
+            <div class="work-actions">
+              <a class="text-link" href="/plaza">결과물 광장</a>
+            </div>
+          </div>
+        </li>
+          </ol>
+        </div>
+        <div class="work-panel" id="works-tools" role="tabpanel" aria-labelledby="tab-tools">
+          <p class="work-panel-title">업무 도구</p>
+          <ol class="work-list" role="list">
+        <li id="work-yoonbot" class="work">
+          <div class="work-copy">
+            <p class="work-status">상용 제품 · Windows 1.1.3 파일럿 배포</p>
+            <h3>YoonBot (윤봇)</h3>
+            <p>Windows PC에서 카카오톡 안내·반복 메시지 작업을 정해진 순서대로 대신 실행해 카톡 업무를 더 쉽게 처리하도록 돕는 프로그램입니다. 설치와 이용 조건은 공식 안내에서 확인할 수 있습니다.</p>
+            <div class="work-actions">
+              <a class="text-link" href="https://arsen-ai.com/yoonbot">윤봇 자세히 보기</a>
+              <a class="text-link" href="https://apply.arsen-ai.com/frontend/yoonbot">주문·이용 안내</a>
+            </div>
+          </div>
+          <figure class="work-preview">
+            <img src="assets/yoonbot-hero.png" width="1672" height="941" alt="윤봇 소개용 예시 이미지(PC 화면 연출)" loading="lazy">
+            <figcaption>윤봇 소개용 예시 이미지(화면 연출)</figcaption>
+          </figure>
+        </li>
         <li id="work-detail" class="work">
           <div class="work-copy">
-            <p class="work-status">공개 웹 도구 · AI 기능에 본인 키 필요</p>
+            <p class="work-status">공개 웹 도구 · 지금 점검 중 · AI 기능에 본인 키 필요</p>
             <h3>아르센 상세페이지 제작기</h3>
             <p>상품 사진과 문구를 배치하고, 블록을 편집해 브라우저에서 상세페이지를 만듭니다.</p>
+            <p class="work-notice" role="note">지금 서버 점검 중이라 제작기와 가이드가 열리지 않을 수 있습니다. 점검이 끝나면 링크를 다시 엽니다.</p>
             <div class="work-actions">
-              <a class="text-link" href="https://detail.arsen-ai.com/">제작기 열기</a>
-              <a class="text-link" href="https://detail.arsen-ai.com/#guide">사용 가이드</a>
+              <span class="text-paused">제작기 열기 (점검 중)</span>
+              <span class="text-paused">사용 가이드 (점검 중)</span>
             </div>
           </div>
           <figure class="work-preview">
@@ -116,35 +155,36 @@
             <figcaption>공개 사용 가이드에 실린 블록 편집 화면</figcaption>
           </figure>
         </li>
-        <li id="work-yoonbot" class="work">
+        <li id="work-quota" class="work">
           <div class="work-copy">
-            <p class="work-status">상용 제품 · 상세·주문 안내 공개</p>
-            <h3>YoonBot (윤봇)</h3>
-            <p>카카오톡의 반복 안내와 메시지 업무를 돕는 프로그램입니다. 운영체제별 설치와 이용 조건은 공식 안내에서 확인할 수 있습니다.</p>
+            <p class="work-status">공개 오픈소스 · macOS</p>
+            <h3>ARSEN AI Quota</h3>
+            <p>Codex, Claude Code, Antigravity의 남은 사용 한도를 Mac 메뉴 막대에서 확인합니다. 아래 화면은 아르센 Mac에서 돌고 있는 1.4.0 개발판이고, 공개 릴리스는 1.3.0입니다.</p>
             <div class="work-actions">
-              <a class="text-link" href="https://arsen-ai.com/yoonbot">윤봇 자세히 보기</a>
-              <a class="text-link" href="https://apply.arsen-ai.com/frontend/yoonbot">주문·이용 안내</a>
+              <a class="text-link" href="https://github.com/tti9494/arsen-ai-quota/releases/tag/v1.3.0">v1.3.0 릴리스</a>
+              <a class="text-link" href="https://github.com/tti9494/arsen-ai-quota">소스 코드</a>
             </div>
           </div>
           <figure class="work-preview">
-            <img src="assets/yoonbot-hero.png" width="1672" height="941" alt="윤봇 공식 제품 소개 이미지" loading="lazy">
-            <figcaption>윤봇 공식 제품 소개 이미지</figcaption>
+            <img src="assets/home324/quota.webp" width="880" height="682" alt="ARSEN · AI 한도 창. 메뉴 막대에 띄울 서비스를 고르고, Codex 모델별 5시간·주간 남은 한도를 막대로 보여 주는 화면" loading="lazy">
+            <figcaption>실제 한도 창(1.4.0 개발판, 2026-12-07 캡처 · 요금제 표시는 가림)</figcaption>
           </figure>
         </li>
         <li id="work-workbench" class="work work--no-image">
           <div class="work-copy">
-            <p class="work-status">로컬판 검증 완료 · 공개 후보</p>
+            <p class="work-status">v1.0.0 제작·검수 완료 · 공개 주소 배포 전</p>
             <h3>아르센 작업대</h3>
-            <p>스레드·블로그 초안, 카드뉴스 PNG, 배대지 엑셀, 바코드 라벨 PDF를 브라우저에서 만드는 작업대입니다. 현재 공개 주소는 없습니다.</p>
+            <p>스레드 글, 블로그 초안, 카드뉴스 PNG·ZIP, 배대지 주문 엑셀, 바코드 라벨 PDF를 한 화면의 다섯 탭에서 만드는 브라우저 작업대입니다. 다섯 기능은 만들어 검수까지 마쳤고, 공개 주소는 배포 승인 뒤에 엽니다.</p>
           </div>
         </li>
         <li id="work-blog" class="work">
           <div class="work-copy">
-            <p class="work-status">소개 공개 · 제작 도구 비공개</p>
+            <p class="work-status">소개·체험판 공개 · 실제 생성 도구 비공개</p>
             <h3>블로그 자동화 · Blog Studio</h3>
             <p>키워드 조사부터 글 초안, 이미지 배치, 발행 준비까지 이어지는 블로그 작업 흐름을 한곳에 모았습니다.</p>
             <div class="work-actions">
               <a class="text-link" href="https://arsen-ai.com/blog-automation">블로그 자동화 소개</a>
+              <a class="text-link" href="https://app.arsen-ai.com/">블로그 작업실 체험(합성 예시)</a>
             </div>
           </div>
           <figure class="work-preview">
@@ -152,6 +192,53 @@
             <figcaption>블로그 자동화 공개 안내 페이지</figcaption>
           </figure>
         </li>
+        <li id="work-android" class="work work--no-image">
+          <div class="work-copy">
+            <p class="work-status">Android · 비공개 개발·검증 단계</p>
+            <h3>카톡방 요약 앱과 한도 위젯</h3>
+            <p>알림에 쌓인 카카오톡 대화의 핵심을 보여 주는 앱과 AI 사용 한도를 홈 화면에서 보는 위젯입니다. 현재 공개 주소나 설치 파일은 없습니다.</p>
+          </div>
+        </li>
+          </ol>
+        </div>
+        <div class="work-panel" id="works-free" role="tabpanel" aria-labelledby="tab-free">
+          <p class="work-panel-title">무료 자료</p>
+          <ol class="work-list" role="list">
+        <li id="work-prompts" class="work work--no-image">
+          <div class="work-copy">
+            <p class="work-status">공개 자료 · 무료</p>
+            <h3>무료 프롬프트 자료실</h3>
+            <p>분야별 프롬프트의 입력 안내, 복사할 전문, 활용 예시를 한 장씩 볼 수 있습니다.</p>
+            <div class="work-actions">
+              <a class="text-link" href="/prompts/">프롬프트 자료실</a>
+            </div>
+          </div>
+        </li>
+        <li id="work-contest" class="work work--no-image">
+          <div class="work-copy">
+            <p class="work-status">공개 웹 · 무료</p>
+            <h3>아르센 공모전 · 지원사업 찾기</h3>
+            <p>정부·지자체 지원사업과 AI·창작 공모전 공고를 한곳에서 찾고, 프롬프트 자료실로 지원서 초안까지 이어 씁니다.</p>
+            <div class="work-actions">
+              <a class="text-link" href="/contest/">공고 찾기</a>
+            </div>
+          </div>
+        </li>
+        <li id="work-playbook" class="work work--no-image">
+          <div class="work-copy">
+            <p class="work-status">공개 가이드 · PDF 제공</p>
+            <h3>오늘 한 칸 · 첫 부업 작업장</h3>
+            <p>쓸 수 있는 시간과 가진 자료로 오늘 끝낼 부업 한 가지를 고르고, AI 비서와 초안·비용 장부·20분 점검표를 만드는 실행 가이드입니다. 수익은 보장하지 않습니다.</p>
+            <div class="work-actions">
+              <a class="text-link" href="/playbook/">가이드 열기</a>
+            </div>
+          </div>
+        </li>
+          </ol>
+        </div>
+        <div class="work-panel" id="works-learn" role="tabpanel" aria-labelledby="tab-learn">
+          <p class="work-panel-title">강의·영상</p>
+          <ol class="work-list" role="list">
         <li id="work-education" class="work">
           <div class="work-copy">
             <p class="work-status">강의 공개 · 실습 도구 공개 후보</p>
@@ -168,13 +255,6 @@
             <figcaption>공개된 AI 명함 실습 예시 · 가상 샘플</figcaption>
           </figure>
         </li>
-        <li id="work-android" class="work work--no-image">
-          <div class="work-copy">
-            <p class="work-status">Android · 비공개 개발·검증 단계</p>
-            <h3>카톡방 요약 앱과 한도 위젯</h3>
-            <p>알림에 쌓인 카카오톡 대화의 핵심을 보여 주는 앱과 AI 사용 한도를 홈 화면에서 보는 위젯입니다. 현재 공개 주소나 설치 파일은 없습니다.</p>
-          </div>
-        </li>
         <li id="work-videos" class="work">
           <div class="work-copy">
             <p class="work-status">교육 채널 공개 · 다큐·영화 콘티 제작 중</p>
@@ -190,7 +270,8 @@
             <figcaption>공개 교육 영상 ‘새 채팅마다 역할을 다시 설명하나요?’</figcaption>
           </figure>
         </li>
-        </ol>
+          </ol>
+        </div>
       </div>
     </section>
     <section class="section use-section" id="use" aria-labelledby="use-title">
@@ -209,7 +290,7 @@
         </div>
         <div class="use-group">
           <h3>공개 후보</h3>
-          <p>아르센 작업대, HTML 슬라이드 빌더와 팀 실습 랩, Android 요약 앱과 위젯은 공개용으로 검토 중입니다.</p>
+          <p>아르센 작업대는 제작을 마치고 공개 배포를 기다립니다. HTML 슬라이드 빌더와 팀 실습 랩, Android 요약 앱과 위젯은 공개용으로 검토 중입니다.</p>
         </div>
       </div>
     </section>
@@ -247,8 +328,7 @@
             <ul>
               <li><a class="text-link" href="https://mailbox.arsen-ai.com/app">아르센 우편함 앱</a></li>
               <li><a class="text-link" href="https://mailbox.arsen-ai.com/community">아르센 우편함 공개 현황판</a></li>
-              <li><a class="text-link" href="https://detail.arsen-ai.com/">상세페이지 제작기</a></li>
-              <li><a class="text-link" href="https://detail.arsen-ai.com/#guide">상세페이지 제작기 사용 가이드</a></li>
+              <li><span class="text-paused">상세페이지 제작기·사용 가이드 (점검 중)</span></li>
               <li><a class="text-link" href="https://arsen-ai.com/ai-assistants/">AI 비서 28종 비교표</a></li>
               <li><a class="text-link" href="https://arsen-ai.com/ai-assistants/setup/">AI 비서 설치 직후 가이드</a></li>
               <li><a class="text-link" href="/prompts/">무료 프롬프트 자료실</a></li>
