@@ -60,6 +60,35 @@ if (screen !== 'community') {
   const key = screen === 'invites' ? 'pickle.display.theme' :
     ['home', 'plaza', 'together', 'legacy', 'ai-assistants', 'setup'].includes(screen) ? 'arsen-assistant-theme' : 'arsen-public-theme';
   const media = matchMedia('(prefers-color-scheme: dark)');
+  // 홈은 실제로 고르는 값이 밝게·어둡게 두 가지라 선택 상자 대신 누르면 바뀌는 단추 하나로 둔다(처음엔 기기 설정을 따름).
+  if (screen === 'home') {
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'public-theme public-theme-toggle';
+    const current = () => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    const show = theme => {
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
+      const next = theme === 'dark' ? 'light' : 'dark';
+      toggle.textContent = next === 'dark' ? '어둡게' : '밝게';
+      toggle.setAttribute('aria-label', next === 'dark' ? '어두운 화면으로 바꾸기' : '밝은 화면으로 바꾸기');
+    };
+    const restore = () => {
+      let stored;
+      try { stored = localStorage.getItem(key); } catch {}
+      show(['light', 'dark'].includes(stored) ? stored : (media.matches ? 'dark' : 'light'));
+    };
+    restore();
+    toggle.addEventListener('click', () => {
+      const theme = current() === 'dark' ? 'light' : 'dark';
+      show(theme);
+      try { localStorage.setItem(key, theme); } catch {}
+    });
+    media.addEventListener('change', () => { let stored; try { stored = localStorage.getItem(key); } catch {} if (!['light', 'dark'].includes(stored)) restore(); });
+    window.addEventListener('storage', e => { if (e.key === key || e.key === null) restore(); });
+    window.addEventListener('pageshow', e => { if (e.persisted) restore(); });
+    oldNav.push(toggle);
+  } else {
   const choice = document.createElement('select');
   choice.className = 'public-theme';
   choice.setAttribute('aria-label', '화면 테마');
@@ -88,6 +117,7 @@ if (screen !== 'community') {
   window.addEventListener('storage', e => { if (e.key === key || e.key === null) restore(); });
   window.addEventListener('pageshow', e => { if (e.persisted) restore(); });
   oldNav.push(choice);
+  }
 }
 const links = document.createElement('div');
 links.className = 'public-nav';
@@ -182,8 +212,8 @@ for (const trigger of [menu, join]) {
 }
 close.addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => opener?.focus());
-// 링크나 버튼(공유·함께하기)을 누르면 서랍을 닫아, 그 버튼이 여는 창과 겹쳐 남지 않게 한다. 테마 선택 상자는 닫지 않는다.
-drawerNav.addEventListener('click', event => { if (event.target.closest('a, button')) dialog.close(); });
+// 링크나 버튼(공유·함께하기)을 누르면 서랍을 닫아, 그 버튼이 여는 창과 겹쳐 남지 않게 한다. 테마 선택 상자·단추는 닫지 않는다.
+drawerNav.addEventListener('click', event => { if (event.target.closest('a, button:not(.public-theme-toggle)')) dialog.close(); });
 // Keep the description and the surrounding actions available when a hero image cannot load.
 for (const img of document.querySelectorAll('.revised-sample img, .community-hero-art img')) {
   const showDescription = () => {
